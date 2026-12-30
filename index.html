@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>漢字書き取りドリル</title>
+<title>漢字ドリル</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
@@ -100,8 +100,7 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
 
 .home-actions { gap: 10px; }
 .home-settings { display: block; }
-.home-settings summary { cursor: pointer; font-weight: 700; min-height: 44px; display: list-item; padding: 10px 0; }
-.home-settings > .stack { margin-top: 14px; }
+.home-settings > h2 { margin-bottom: 14px; }
 .home-settings .panel { padding: 12px; }
 .squares[data-count="1"] .sq { width: min(15rem, 70vw); }
 .squares[data-count="2"] .sq { width: min(13rem, 43vw); }
@@ -194,8 +193,8 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
       <button class="btn" id="b-start" type="button">はじめる</button>
       <button class="btn ghost" id="b-resume" type="button" hidden>つづきから</button>
     </div>
-    <details class="panel home-settings">
-      <summary>学年・問題数などの設定</summary>
+    <section class="panel home-settings">
+      <h2>学年・問題数などの設定</h2>
       <div class="stack">
     <div class="panel">
       <h2>学年</h2>
@@ -214,8 +213,8 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
       </div>
       <h2>順番</h2>
       <div class="seg" role="radiogroup" aria-label="出題の順番">
-        <input type="radio" name="mode" id="m-seq" value="seq" checked><label for="m-seq">教科書の順</label>
-        <input type="radio" name="mode" id="m-rnd" value="rnd"><label for="m-rnd">ランダム</label>
+        <input type="radio" name="mode" id="m-seq" value="seq"><label for="m-seq">教科書の順</label>
+        <input type="radio" name="mode" id="m-rnd" value="rnd" checked><label for="m-rnd">ランダム</label>
         <input type="radio" name="mode" id="m-weak" value="weak"><label for="m-weak">にがて順</label>
       </div>
       <div class="optrow">
@@ -228,7 +227,7 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
       <label class="chk"><input type="checkbox" id="o-skipu" checked><span>習っていない字を出さない（30日間）</span></label>
     </div>
       </div>
-    </details>
+    </section>
     <button class="btn ghost" id="b-stats" type="button">正解率を見る</button>
     <div class="panel">
       <h2>記録を別の端末へ</h2>
@@ -5709,11 +5708,18 @@ function selGrades() {
   return Array.prototype.map.call(document.querySelectorAll('input[name="grade"]:checked'), function (el) { return +el.value; });
 }
 function loadOpts() {
-  $("f-all").checked = true; $("m-seq").checked = true; $("o-limit").value = "10"; $("o-skipu").checked = true;
-  var want = GRADES.indexOf(5) >= 0 ? [5] : GRADES.slice();
+  $("f-all").checked = true; $("m-rnd").checked = true; $("o-limit").value = "10"; $("o-skipu").checked = true;
+  var want = GRADES.slice();
   try {
     var o = JSON.parse(WHO ? lsGet(nk(B_OPT)) : null);
     if (o) {
+      if (!lsGet(nk(B_OPT + "-all-random-default"))) {
+        if (Array.isArray(o.grades) && o.grades.length === 1 && o.grades[0] === 5 && o.mode === "seq") {
+          o.grades = GRADES.slice(); o.mode = "rnd";
+          lsSet(nk(B_OPT), JSON.stringify(o));
+        }
+        lsSet(nk(B_OPT + "-all-random-default"), "1");
+      }
       // 以前の「ぜんぶ」が初期値だった場合は、初回だけ10問にする。
       if (!lsGet(nk(B_OPT + "-short-default"))) {
         if (+o.limit === 0) { o.limit = 10; lsSet(nk(B_OPT), JSON.stringify(o)); }
