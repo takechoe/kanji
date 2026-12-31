@@ -28,6 +28,12 @@
 
 6年の次の「EX」は、小学校で習わない漢字のうち、中学で習う常用漢字から選んだ練習です。初めは外れているので、「学年・問題数などの設定」で「EX」をえらびます。出題頻度の集計をもとにしたものではありません。
 
+EXの94字は、文化庁の常用漢字表に含まれ、小学校の学年別漢字配当表と重複しないことを照合しました。例文の読み・意味は学習用に作成したもので、辞書の全項目との照合は未完了です。
+
+- [文化庁 常用漢字表](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/kanji/)
+- [文部科学省 小学校学習指導要領](https://www.mext.go.jp/component/a_menu/education/micro_detail/__icsFiles/afieldfile/2019/09/26/1413522_001.pdf)
+- [学年別一覧（照合補助）](https://manabi.toshitime.com/articles/elementary-kanji-by-grade)
+
 ## 練習と記録
 
 - 学年、問題数、出題順を設定できます。
