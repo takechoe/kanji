@@ -17,3 +17,11 @@ test("print has ten sets of twenty separately identified questions", () => {
     assert.ok(group.every(q => q.a[0] === q.t && /^[ぁ-ゖー]+$/.test(q.rd)));
   }
 });
+test("EX excludes characters used in print answers without shifting saved indices", () => {
+  const ex = ctx.Q.filter(q => q.g === 7);
+  assert.equal(ex.length, 94);
+  assert.deepEqual(Array.from(ex.filter(q => !ctx.isActive(q)), q => q.t).sort(), ["介", "歓"].sort());
+  assert.equal(ex.filter(ctx.isActive).length, 92);
+  const printChars = new Set(ctx.Q.filter(q => q.print).flatMap(q => Array.from(q.a)));
+  assert.ok(ex.filter(ctx.isActive).every(q => !printChars.has(q.t)));
+});

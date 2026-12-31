@@ -1884,11 +1884,17 @@ PRINT.trim().split("\n").forEach(function (line, n) {
   if (!m) return;
   Q.push({ id: "print:" + n, t: m[2][0], g: 8, pre: m[1], a: m[2], rd: m[3], post: m[4], print: true, set: Math.floor(n / 20) + 1, no: n % 20 + 1 });
 });
+// 配列の位置は保存コードとの互換性のため固定する。プリントに出る字は EX から出題しない。
+var printChars = new Set();
+Q.filter(function (q) { return q.print; }).forEach(function (q) {
+  Array.from(q.a).forEach(function (ch) { printChars.add(ch); });
+});
+function isActive(q) { return q.g !== 7 || !printChars.has(q.t); }
 var N = Q.length;
 function keyOf(q) { return q.id || q.t; }
 function gradeName(g) { return g === 8 ? "追加プリント" : g === 7 ? "EX" : g + "年"; }
 var GRADES = [], GCOUNT = {};
-Q.forEach(function (q) { if (GRADES.indexOf(q.g) < 0) GRADES.push(q.g); GCOUNT[q.g] = (GCOUNT[q.g] || 0) + 1; });
+Q.forEach(function (q) { if (!isActive(q)) return; if (GRADES.indexOf(q.g) < 0) GRADES.push(q.g); GCOUNT[q.g] = (GCOUNT[q.g] || 0) + 1; });
 GRADES.sort(function (a, b) { return a - b; });
 var H = {};
 HINTS.split("\n").forEach(function (l) { var p = l.split("|"); H[p[0]] = { m: p[1], c: p[2] || "" }; });
@@ -6001,6 +6007,7 @@ function weakKey(i) { var s = stat(keyOf(Q[i])), n = s.r + s.w; return (n ? s.r 
 function candidates(filter, skipU, grades) {
   var out = [];
   for (var i = 0; i < N; i++) {
+    if (!isActive(Q[i])) continue;
     if (grades && grades.indexOf(Q[i].g) < 0) continue;
     var lv = level(i);
     if (filter === "unl") { if (stat(keyOf(Q[i])).u) out.push(i); continue; }
@@ -6538,10 +6545,11 @@ $("lg-no").onclick = function () { [B_PROG, B_STAT, B_OPT, B_MEAN].forEach(lsDel
 var detailI = -1, clearArm = false, clearTimer = null;
 var LVNAME = { new: "まだ", low: "にがて", mid: "ふつう", high: "とくい", unl: "未習" };
 var statsGrade = 0;
-function inScope(i) { return statsGrade === 0 || Q[i].g === statsGrade; }
+function inScope(i) { return isActive(Q[i]) && (statsGrade === 0 || Q[i].g === statsGrade); }
 function gradeRow(g, label) {
   var cnt = { new: 0, low: 0, mid: 0, high: 0, unl: 0 }, r = 0, w = 0, tot = 0;
   for (var i = 0; i < N; i++) {
+    if (!isActive(Q[i])) continue;
     if (g && Q[i].g !== g) continue;
     tot++; cnt[level(i)]++;
     var s = stat(keyOf(Q[i])); r += s.r; w += s.w;
