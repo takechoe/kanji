@@ -1678,8 +1678,215 @@ EXTRA.forEach(function (ex) {
     EXTRA_H.push([p[0], p[3], p[4] || ""]);
   });
 });
+/* 画像プリントの追加問題。各回20問。 */
+var PRINT = `自動車のエンジンを{検査|けんさ}する。
+{往復|おうふく}きっぷ。
+{公衆|こうしゅう}電話。
+郷土の歴史に{興味|きょうみ}をもちはじめた。
+{規則|きそく}正しい生活。
+日本と中国の{貿易|ぼうえき}。
+{清潔|せいけつ}なふくそう。
+校舎を{改築|かいちく}する。
+教室のつくえやいすを{移動|いどう}する。
+美しい布を{織|お}っておりました。
+母の{容体|ようだい}がよくなった。
+有名人の{講演|こうえん}を聞きにいった。
+家を{留守|るす}にする。
+{災害|さいがい}をふせぐ方法を考える。
+高い{評価|ひょうか}をうけたい。
+仕事に{精|せい}を出しなさい。
+{快|こころよ}い風がふいてきた。
+人口が{減|へ}ってきました。
+変化に{富|と}んでいる。
+彼のあやまちを{許|ゆる}す。
+新しい{情報|じょうほう}を得る。
+彼の顔はおかあさんに{似|に}ている。
+ヒーローがすがたを{現|あらわ}した。
+テストに{備|そな}えて勉強した。
+日本の人口は年々{増|ふ}えている。
+花子さんに本を{貸|か}してあげた。
+猫の{額|ひたい}ほどの庭。
+彼の意見は正しいので、{支持|しじ}します。
+今回のテストは意外と{易|やさ}しかった。
+生徒を{率|ひき}いて遠足にいく。
+大声をあげて彼は{暴|あば}れました。
+{一応|いちおう}調べておきましょう。
+太郎さんの意見に{賛成|さんせい}です。
+パスツールはすぐれた{業績|ぎょうせき}をあげました。
+ぼくの{主張|しゅちょう}をきちんときいてほしい。
+細かい点は{省略|しょうりゃく}しました。
+子どもたちが{歓声|かんせい}をあげている。
+そのことなら{承知|しょうち}しました。
+{雑木林|ぞうきばやし}の中を散歩する。
+友人から{招待状|しょうたいじょう}をもらった。
+合格の{朗報|ろうほう}がとどきました。
+{簡潔|かんけつ}な文章。
+絵の{展覧|てんらん}会に行った。
+天然記念物を{保存|ほぞん}する。
+{需要|じゅよう}と供給のバランスがくずれた。
+実力を{発揮|はっき}できた。
+{故障|こしょう}した車を修理する。
+そうじの{分担|ぶんたん}を決める。
+{疑問|ぎもん}はすぐに解決しよう。
+医学の{専門|せんもん}書。
+{運賃|うんちん}を精算する。
+天然{資源|しげん}は大切です。
+{貴重|きちょう}な体験をしました。
+大{規模|きぼ}な工事。
+まちがいを{是正|ぜせい}する。
+{困難|こんなん}な問題を乗り越えよう。
+{臨時|りんじ}会議を開く。
+やさしく{看護|かんご}された。
+太郎さんたちと{討論|とうろん}した。
+本人の意志を{尊重|そんちょう}すべきだ。
+弟の{呼|よ}ぶ声が聞こえた。
+この仕事は全く{骨|ほね}が折れるよ。
+家の{裏庭|うらにわ}で遊ぶ。
+{卵|たまご}焼きをつくる。
+服を{洗|あら}う。
+バスが混雑して{困|こま}る。
+次郎さんの家を{訪|たず}ねる。
+銀行の{窓口|まどぐち}。
+西の空が夕日に{染|そ}まる。
+このところ頭が{痛|いた}い。
+何をしようとしていたのか{忘|わす}れてしまった。
+たのまれたものを{届|とど}けに行く。
+そこの角で、三郎さんの{姿|すがた}を見かけたよ。
+医者にスポーツをするように{勧|すす}められた。
+山の{頂|いただき}に立つ。
+父はA会社に{勤|つと}めています。
+運動会を一週間後に{延|の}ばします。
+からい物を{好|この}んで食べる。
+毛糸を{巻|ま}きとる。
+ぼくの面目{丸|まる}つぶれだ。
+自分の{将来|しょうらい}を考える。
+何かいい{得策|とくさく}はないだろうか。
+そこは{危険|きけん}だから近よらないように。
+{郵便|ゆうびん}切手を買いに行く。
+{演劇|えんげき}の練習をする。
+{展望|てんぼう}台からかなたをながめる。
+兄は{誠実|せいじつ}な人がらだ。
+日々{筋肉|きんにく}のたん錬が必要だ。
+{冷蔵庫|れいぞうこ}で氷をつくる。
+人のことばかり{批判|ひはん}してはいけない。
+{雑誌|ざっし}の発売。
+この方法は功を{奏|そう}した。
+彼は、{著名|ちょめい}な作家です。
+道路の{拡張|かくちょう}。
+コップの水が{蒸発|じょうはつ}してしまった。
+どれい解放の{宣言|せんげん}。
+事故の原因について、{釈明|しゃくめい}する。
+大統領の、{就任|しゅうにん}演説。
+強力な電{磁石|じしゃく}。
+{自己|じこ}を深く省みる。
+勇気を{奮|ふる}い起こした。
+{幼|おさな}い日の思い出。
+ぽたぽたとしずくが{垂|た}れる。
+水面に月が{映|うつ}っている。
+性格は人それぞれ{異|こと}なっている。
+父母を{敬|うやま}う。
+彼の口調は{厳|きび}しいものだった。
+説明の順序に{従|したが}って模型を作った。
+実に{腹|はら}立たしい。
+彼女のことばに心を{傷|きず}つけられた。
+時を{刻|きざ}む音。
+外出を{認|みと}めてもらう。
+両手を合わせて神を{拝|おが}む。
+人が人を{裁|さば}くことは難しい。
+二つの役を{兼|か}ねている。
+寒くて体が{縮|ちぢ}こまる。
+外海に{沿|そ}った道を散歩する。
+言葉の使い方を{誤|あやま}る。
+自分のまちがいに気づいたら、すぐ{謝|あやま}ること。
+宿題を{済|す}ませたほうがよい。
+市長選挙の{候補|こうほ}に立つ。
+遠洋{航海|こうかい}に出かける。
+貨物を{輸送|ゆそう}する。
+食べ過ぎて{胃腸|いちょう}をこわす。
+あの人は有名な映画{俳優|はいゆう}だ。
+さそいを{断|ことわ}る。
+事故で{負傷|ふしょう}者が出た。
+健康を{損|そこ}なう。
+先生から出された{課題|かだい}にとりくむ。
+外国に技術を{提供|ていきょう}する。
+友だちを家に{招|まね}く。
+休日に先生の家を{訪|たず}ねた。
+ごみはごみ箱に{捨|す}てよう。
+{厚|あつ}い本を三冊買った。
+運動場に観客席を{設|もう}ける。
+太陽の熱をじゅうぶんに{吸収|きゅうしゅう}する。
+仕事の{成績|せいせき}を上げる。
+体力の{回復|かいふく}を待つ。
+体温の{調節|ちょうせつ}がうまくいく。
+芸術に強い{関心|かんしん}を持つ。
+春は山の{新緑|しんりょく}が美しい。
+クラス委員には君を{推|お}すつもりだ。
+広大な土地を{所有|しょゆう}している。
+レーザー光線が空中で{交|まじ}わる。
+君に{忠告|ちゅうこく}したいことがある。
+一時間で読める{短編|たんぺん}小説。
+何事も他人{任|まか}せにしてはいけない。
+{軽快|けいかい}なリズムにのって踊る。
+多摩川は東京湾に{注|そ}いでいる。
+{素顔|すがお}の自分を見せることは難しい。
+理科の{成績|せいせき}がとてもよかった。
+ぼくをあの人に{紹介|しょうかい}してほしい。
+今年の夏はとても{暑|あつ}いね。
+水泳大会にそなえて、放課後も泳ぎの練習に{専念|せんねん}した。
+学級会の議長を{務|つと}めた。
+失敗して自分を{責|せ}める。
+部屋を{整理|せいり}する。
+すばらしい{景色|けしき}にみとれる。
+有名人の{伝記|でんき}を読む。
+{調査|ちょうさ}をすすめる。
+畑を{耕|たがや}す。
+書店を{営|いとな}む。
+薬が{効|き}く。
+外国の生活に{慣|な}れる。
+十年の年月を{経|へ}る。
+毛糸でセーターを{編|あ}む。
+銀行にお金を{預|あず}ける。
+犬を{飼|か}っている。
+人工{衛星|えいせい}。
+結論までの{過程|かてい}を説明する。
+神社の{境内|けいだい}。
+草花を{採|と}る。
+客を席に{導|みちび}く。
+ゲームに{夢中|むちゅう}になる。
+道に{迷|まよ}う。
+{勢|いきお}いよく走る。
+政治家を{志|こころざ}す。
+第一線から{退|しりぞ}く。
+木の{幹|みき}。
+人に{逆|さか}らうな。
+広い{宇宙|うちゅう}。
+{秘密|ひみつ}を守る。
+今朝は{暖|あたた}かい。
+{優|やさ}しい人。
+その発言内容は事実{誤認|ごにん}だ。
+人間が死ぬのは{必至|ひっし}だ。
+ある町の{沿革|えんかく}を調べる。
+布を{裁|た}つ。
+仏を{拝|おが}む。
+勇気を{奮|ふる}う。
+夏の暑さに{閉口|へいこう}する。
+ナシが{熟|う}れる。
+金権万能の{風潮|ふうちょう}をいましめる。
+飛行機の{操縦|そうじゅう}。
+{幼|おさな}い考え方をするな。
+冷たい飲み物が{欲|ほ}しい。
+あなたの{株|かぶ}が上がったよ。
+服を{収納|しゅうのう}する。
+{糖分|とうぶん}の取り過ぎに気をつける。
+あの人の言葉は{針|はり}をふくんでいる。`;
+PRINT.trim().split("\n").forEach(function (line, n) {
+  var m = line.match(/^(.*?)\{([^|]+)\|([^}]+)\}(.*)$/);
+  if (!m) return;
+  Q.push({ id: "print:" + n, t: m[2][0], g: 8, pre: m[1], a: m[2], rd: m[3], post: m[4], print: true, set: Math.floor(n / 20) + 1, no: n % 20 + 1 });
+});
 var N = Q.length;
-function gradeName(g) { return g === 7 ? "EX" : g + "年"; }
+function keyOf(q) { return q.id || q.t; }
+function gradeName(g) { return g === 8 ? "追加プリント" : g === 7 ? "EX" : g + "年"; }
 var GRADES = [], GCOUNT = {};
 Q.forEach(function (q) { if (GRADES.indexOf(q.g) < 0) GRADES.push(q.g); GCOUNT[q.g] = (GCOUNT[q.g] || 0) + 1; });
 GRADES.sort(function (a, b) { return a - b; });
@@ -5690,6 +5897,7 @@ function pickVar(t, n, nv) {
 }
 function qv(i, k) {
   var q = Q[i], vs = VARS[q.t] || [], nv = vs.length + 1, h = H[q.t] || { m: "", c: "" };
+  if (q.print) return { t: q.t, g: q.g, pre: q.pre, rd: q.rd, post: q.post, a: q.a, m: "", c: "", k: 0, set: q.set, no: q.no };
   if (k === undefined) { var s = stat(q.t); k = pickVar(q.t, s.r + s.w, nv); }
   if (!(k > 0 && vs[k - 1])) return { t: q.t, g: q.g, pre: q.pre, rd: q.rd, post: q.post, a: q.a, m: h.m, c: h.c, k: 0 };
   var v = vs[k - 1];
@@ -5741,7 +5949,7 @@ function loadStats() {
 function saveStats() { if (WHO) lsSet(nk(kindKey(B_STAT)), JSON.stringify(ST)); }
 function stat(t) { var s = ST[t]; return (s && typeof s.r === "number" && typeof s.w === "number") ? { r: s.r, w: s.w, h: String(s.h || ""), u: (typeof s.u === "number" ? s.u : 0), f: s.f === 1 || s.f === -1 ? s.f : 0 } : { r: 0, w: 0, h: "", u: 0, f: 0 }; }
 function record(i, ok) {
-  var t = Q[i].t, s = stat(t), prev = { u: s.u, f: s.f };
+  var t = keyOf(Q[i]), s = stat(t), prev = { u: s.u, f: s.f };
   if (!ok) s.f = 1;
   else if (s.f === 0) s.f = isWeak(i) ? 1 : -1;
   if (ok) s.r++; else s.w++;
@@ -5751,7 +5959,7 @@ function record(i, ok) {
   return prev;
 }
 function unrecord(i, ok, pu, pf) {
-  var t = Q[i].t, s = stat(t);
+  var t = keyOf(Q[i]), s = stat(t);
   if (ok && s.r > 0) s.r--; else if (!ok && s.w > 0) s.w--;
   s.h = s.h.slice(0, -1);
   s.u = pu || 0;
@@ -5760,18 +5968,18 @@ function unrecord(i, ok, pu, pf) {
   saveStats();
 }
 function markUnl(i) {
-  var t = Q[i].t, s = stat(t), prev = s.u;
+  var t = keyOf(Q[i]), s = stat(t), prev = s.u;
   s.u = Date.now(); ST[t] = s; saveStats();
   return prev;
 }
 function unmarkUnl(i, pu) {
-  var t = Q[i].t, s = stat(t);
+  var t = keyOf(Q[i]), s = stat(t);
   s.u = pu || 0;
   if (s.r + s.w === 0 && !s.u && !s.f) delete ST[t]; else ST[t] = s;
   saveStats();
 }
 function level(i) {
-  var s = stat(Q[i].t), n = s.r + s.w;
+  var s = stat(keyOf(Q[i])), n = s.r + s.w;
   if (s.u && Date.now() - s.u < UNL_MS) return "unl";
   if (!n) return "new";
   var acc = s.r / n;
@@ -5779,23 +5987,23 @@ function level(i) {
   if (n >= 2 && acc >= 0.85) return "high";
   return "mid";
 }
-function lastWrong(i) { return stat(Q[i].t).h.slice(-1) === "0"; }
+function lastWrong(i) { return stat(keyOf(Q[i])).h.slice(-1) === "0"; }
 function isWeak(i) {
-  var f = stat(Q[i].t).f;
+  var f = stat(keyOf(Q[i])).f;
   return level(i) !== "unl" && (f === 1 || (f === 0 && (level(i) === "low" || lastWrong(i))));
 }
 function setWeak(i, checked) {
   if (!Number.isInteger(i) || i < 0 || i >= N) return;
-  var t = Q[i].t, s = stat(t);
+  var t = keyOf(Q[i]), s = stat(t);
   s.f = checked ? 1 : -1; ST[t] = s; saveStats();
 }
-function weakKey(i) { var s = stat(Q[i].t), n = s.r + s.w; return (n ? s.r / n : 0.55) - (lastWrong(i) ? 0.01 : 0); }
+function weakKey(i) { var s = stat(keyOf(Q[i])), n = s.r + s.w; return (n ? s.r / n : 0.55) - (lastWrong(i) ? 0.01 : 0); }
 function candidates(filter, skipU, grades) {
   var out = [];
   for (var i = 0; i < N; i++) {
     if (grades && grades.indexOf(Q[i].g) < 0) continue;
     var lv = level(i);
-    if (filter === "unl") { if (stat(Q[i].t).u) out.push(i); continue; }
+    if (filter === "unl") { if (stat(keyOf(Q[i])).u) out.push(i); continue; }
     if (skipU && lv === "unl") continue;
     if (filter === "all" || (filter === "weak" && isWeak(i)) || (filter === "new" && lv === "new") || (filter === "skip" && lv !== "high")) out.push(i);
   }
@@ -5803,13 +6011,13 @@ function candidates(filter, skipU, grades) {
 }
 function statsForCode() {
   var o = {};
-  for (var i = 0; i < N; i++) { var t = Q[i].t; if (ST[t]) { var s = stat(t); o[i] = [s.r, s.w, s.h, s.u, s.f]; } }
+  for (var i = 0; i < N; i++) { var t = keyOf(Q[i]); if (ST[t]) { var s = stat(t); o[i] = [s.r, s.w, s.h, s.u, s.f]; } }
   return o;
 }
 loadStats();
 function renderGradeBoxes(want) {
   $("grade-seg").innerHTML = GRADES.map(function (g) {
-    return '<input type="checkbox" name="grade" id="gr-' + g + '" value="' + g + '"' + (want.indexOf(g) >= 0 ? " checked" : "") + '><label for="gr-' + g + '">' + gradeName(g) + "<small>" + GCOUNT[g] + "字</small></label>";
+    return '<input type="checkbox" name="grade" id="gr-' + g + '" value="' + g + '"' + (want.indexOf(g) >= 0 ? " checked" : "") + '><label for="gr-' + g + '">' + gradeName(g) + "<small>" + GCOUNT[g] + (g === 8 ? "問" : "字") + "</small></label>";
   }).join("");
   Array.prototype.forEach.call(document.querySelectorAll('input[name="grade"]'), function (el) { el.onchange = refreshStart; });
 }
@@ -5900,7 +6108,7 @@ function decodeState(t) {
       Object.keys(o.s).forEach(function (k) {
         var i = +k, v = o.s[k];
         if (Number.isInteger(i) && i >= 0 && i < N && Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[0] >= 0 && v[1] >= 0)
-          st[Q[i].t] = { r: v[0], w: v[1], h: String(v[2] || "").replace(/[^01]/g, "").slice(-6), u: Number.isInteger(v[3]) ? v[3] : 0, f: v[4] === 1 || v[4] === -1 ? v[4] : 0 };
+          st[keyOf(Q[i])] = { r: v[0], w: v[1], h: String(v[2] || "").replace(/[^01]/g, "").slice(-6), u: Number.isInteger(v[3]) ? v[3] : 0, f: v[4] === 1 || v[4] === -1 ? v[4] : 0 };
       });
     }
     var base = (Number.isInteger(o.b) && o.b > 0) ? o.b : N;
@@ -5987,7 +6195,7 @@ function render() {
     return '<div class="sq">' + mark(c, q.t) + '</div>';
   }).join("") : "";
   $("q-pos").textContent = (S.pos + 1) + " / " + S.order.length;
-  $("q-round").textContent = gradeName(q.g) + (S.round > 1 ? "・やり直し " + (S.round - 1) + "回目" : "");
+  $("q-round").textContent = gradeName(q.g) + (q.set ? " 第" + q.set + "回・第" + q.no + "問" : "") + (S.round > 1 ? "・やり直し " + (S.round - 1) + "回目" : "");
   $("q-bar").style.width = (S.pos / S.order.length * 100) + "%";
   var bw = $("q-bar-wrap");
   bw.setAttribute("aria-valuemax", S.order.length);
@@ -6086,7 +6294,7 @@ function renderReading() {
   var idx = S.order[S.pos], q = qv(idx);
   $("q-sentence").innerHTML = q.pre + '<span class="blank">' + q.a + '</span>' + q.post;
   $("q-pos").textContent = (S.pos + 1) + " / " + S.order.length;
-  $("q-round").textContent = gradeName(q.g) + "・読み" + (S.round > 1 ? "・やり直し" : "");
+  $("q-round").textContent = gradeName(q.g) + (q.set ? " 第" + q.set + "回・第" + q.no + "問" : "") + "・読み" + (S.round > 1 ? "・やり直し" : "");
   $("q-bar").style.width = (S.pos / S.order.length * 100) + "%";
   $("q-bar-wrap").setAttribute("aria-valuemax", S.order.length);
   $("q-bar-wrap").setAttribute("aria-valuenow", S.pos);
@@ -6336,19 +6544,19 @@ function gradeRow(g, label) {
   for (var i = 0; i < N; i++) {
     if (g && Q[i].g !== g) continue;
     tot++; cnt[level(i)]++;
-    var s = stat(Q[i].t); r += s.r; w += s.w;
+    var s = stat(keyOf(Q[i])); r += s.r; w += s.w;
   }
   var pct = (r + w) ? "正解率 " + Math.round(r / (r + w) * 100) + "%（" + (r + w) + "回）" : "まだ記録なし";
   var seg = function (k) { return '<i class="b-' + k + '" style="width:' + (tot ? cnt[k] / tot * 100 : 0) + '%"></i>'; };
   return '<button type="button" class="grow" data-g="' + g + '" aria-pressed="' + (g === statsGrade) + '">' +
-    '<span class="gh"><b>' + label + "</b><span>" + tot + "字・" + pct + "</span></span>" +
+    '<span class="gh"><b>' + label + "</b><span>" + tot + (g === 8 ? "問・" : g === 0 ? "件・" : "字・") + pct + "</span></span>" +
     '<span class="gbar" aria-hidden="true">' + ["high", "mid", "low", "unl", "new"].map(seg).join("") + "</span>" +
     '<span class="gn">とくい ' + cnt.high + "・ふつう " + cnt.mid + "・にがて " + cnt.low + "・未習 " + cnt.unl + "・まだ " + cnt.new + "</span></button>";
 }
 function renderStats() {
   $("s-grades").innerHTML = gradeRow(0, "全学年") + GRADES.map(function (g) { return gradeRow(g, gradeName(g)); }).join("");
   var cnt = { new: 0, low: 0, mid: 0, high: 0, unl: 0 }, total = 0, i;
-  for (i = 0; i < N; i++) { if (!inScope(i)) continue; cnt[level(i)]++; var s0 = stat(Q[i].t); total += s0.r + s0.w; }
+  for (i = 0; i < N; i++) { if (!inScope(i)) continue; cnt[level(i)]++; var s0 = stat(keyOf(Q[i])); total += s0.r + s0.w; }
   $("s-sum").innerHTML =
     '<span class="chip lv-low">にがて ' + cnt.low + '字</span><span class="chip lv-mid">ふつう ' + cnt.mid + '字</span>' +
     '<span class="chip lv-high">とくい ' + cnt.high + '字</span><span class="chip lv-new">まだ ' + cnt.new + '字</span><span class="chip lv-unl">未習 ' + cnt.unl + '字</span>' +
@@ -6357,14 +6565,14 @@ function renderStats() {
   for (i = 0; i < N; i++) if (inScope(i)) idx.push(i);
   if (document.querySelector('input[name="sort"]:checked').value === "low") {
     idx.sort(function (a, b) {
-      var an = stat(Q[a].t), bn = stat(Q[b].t);
+      var an = stat(keyOf(Q[a])), bn = stat(keyOf(Q[b]));
       var ak = ((an.r + an.w) && level(a) !== "unl") ? weakKey(a) : 9, bk = ((bn.r + bn.w) && level(b) !== "unl") ? weakKey(b) : 9;
       return ak - bk || a - b;
     });
   }
   $("s-grid").innerHTML = idx.map(function (k) {
-    var q = Q[k], s = stat(q.t), n = s.r + s.w;
-    return '<button type="button" class="gt lv-' + level(k) + '" data-i="' + k + '" aria-pressed="' + (k === detailI) + '" aria-label="' + q.t + '、' + LVNAME[level(k)] + (isWeak(k) ? '、苦手チェックあり' : '') + '"><b>' + q.t + "</b><small>" + (level(k) === "unl" ? "未習" : (n ? s.r + "/" + n : "まだ")) + (isWeak(k) ? "・苦手" : "") + "</small></button>";
+    var q = Q[k], s = stat(keyOf(q)), n = s.r + s.w;
+    return '<button type="button" class="gt lv-' + level(k) + '" data-i="' + k + '" aria-pressed="' + (k === detailI) + '" aria-label="' + (q.print ? "第" + q.set + "回 第" + q.no + "問 " + q.a : q.t) + '、' + LVNAME[level(k)] + (isWeak(k) ? '、苦手チェックあり' : '') + '"><b>' + (q.print ? q.a : q.t) + "</b><small>" + (level(k) === "unl" ? "未習" : (n ? s.r + "/" + n : "まだ")) + (isWeak(k) ? "・苦手" : "") + "</small></button>";
   }).join("");
   showDetail(detailI, true);
   $("b-stats-clear").textContent = clearArm ? "もう一度おすと、記録がすべて消えます" : "記録を消す";
@@ -6373,10 +6581,10 @@ function showDetail(i, keep) {
   var box = $("s-detail");
   if (i < 0) { box.hidden = true; return; }
   detailI = i;
-  var q = Q[i], s = stat(q.t), n = s.r + s.w, h = H[q.t] || { m: "" };
+  var q = Q[i], s = stat(keyOf(q)), n = s.r + s.w, h = q.print ? { m: "" } : (H[q.t] || { m: "" });
   var rec = s.h.split("").map(function (c) { return c === "1" ? "○" : "×"; }).join(" ");
   box.hidden = false;
-  box.innerHTML = '<h2>' + q.a + "（" + q.rd + "）</h2><p class=\"note\">" + gradeName(q.g) + "の字</p>" +
+  box.innerHTML = '<h2>' + q.a + "（" + q.rd + "）</h2><p class=\"note\">" + (q.print ? "追加プリント 第" + q.set + "回・第" + q.no + "問" : gradeName(q.g) + "の字") + "</p>" +
     "<p>" + LVNAME[level(i)] + (level(i) === "unl" ? "：「習っていない」と答えました（正解率には入れていません）" : (n ? "：" + n + "回中 " + s.r + "回 正解（" + Math.round(s.r / n * 100) + "%）" : "：まだこたえていません")) + "</p>" +
     (rec ? '<p class="note">さいごの結果（古い順）：' + rec + "</p>" : "") +
     '<p class="note">' + h.m + "</p>" +
@@ -6389,7 +6597,7 @@ function showDetail(i, keep) {
 $("s-detail").onclick = function (e) {
   var b = e.target.closest("button[data-act]");
   if (!b) return;
-  var t = Q[+b.getAttribute("data-i")].t, s = stat(t);
+  var t = keyOf(Q[+b.getAttribute("data-i")]), s = stat(t);
   s.u = 0;
   if (s.r + s.w === 0 && !s.f) delete ST[t]; else ST[t] = s;
   saveStats(); renderStats();

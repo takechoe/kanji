@@ -8,7 +8,7 @@ const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
 const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/gi)][0][1];
 function setup() {
   const code = script.slice(script.indexOf("function stat(t)"), script.indexOf("function weakKey(i)"));
-  const ctx = { ST: {}, Q: [{ t: "字" }], N: 1, UNL_MS: 30 * 86400000, saveStats() {} };
+  const ctx = { ST: {}, Q: [{ t: "字" }], N: 1, UNL_MS: 30 * 86400000, keyOf: q => q.id || q.t, saveStats() {} };
   vm.runInNewContext(code, ctx);
   return ctx;
 }
