@@ -162,6 +162,8 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
 .gt[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 1px; }
 .code { width: 100%; min-height: 5.5rem; font: .8rem/1.4 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); color: var(--fg); word-break: break-all; resize: vertical; }
 .note { color: var(--muted); font-size: .9rem; }
+.weak-check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
+.weak-check input { width: 22px; height: 22px; accent-color: var(--accent); }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .two .btn { font-size: .95rem; padding: 12px 10px; }
 .causes .tip { color: var(--muted); font-size: .95rem; }
@@ -5737,21 +5739,24 @@ function loadStats() {
   try { var j = JSON.parse(WHO ? lsGet(nk(kindKey(B_STAT))) : null); ST = (j && typeof j === "object") ? j : {}; } catch (e) { ST = {}; }
 }
 function saveStats() { if (WHO) lsSet(nk(kindKey(B_STAT)), JSON.stringify(ST)); }
-function stat(t) { var s = ST[t]; return (s && typeof s.r === "number" && typeof s.w === "number") ? { r: s.r, w: s.w, h: String(s.h || ""), u: (typeof s.u === "number" ? s.u : 0) } : { r: 0, w: 0, h: "", u: 0 }; }
+function stat(t) { var s = ST[t]; return (s && typeof s.r === "number" && typeof s.w === "number") ? { r: s.r, w: s.w, h: String(s.h || ""), u: (typeof s.u === "number" ? s.u : 0), f: s.f === 1 || s.f === -1 ? s.f : 0 } : { r: 0, w: 0, h: "", u: 0, f: 0 }; }
 function record(i, ok) {
-  var t = Q[i].t, s = stat(t), prev = s.u;
+  var t = Q[i].t, s = stat(t), prev = { u: s.u, f: s.f };
+  if (!ok) s.f = 1;
+  else if (s.f === 0) s.f = isWeak(i) ? 1 : -1;
   if (ok) s.r++; else s.w++;
   s.h = (s.h + (ok ? "1" : "0")).slice(-6);
   s.u = 0;
   ST[t] = s; saveStats();
   return prev;
 }
-function unrecord(i, ok, pu) {
+function unrecord(i, ok, pu, pf) {
   var t = Q[i].t, s = stat(t);
   if (ok && s.r > 0) s.r--; else if (!ok && s.w > 0) s.w--;
   s.h = s.h.slice(0, -1);
   s.u = pu || 0;
-  if (s.r + s.w === 0 && !s.u) delete ST[t]; else ST[t] = s;
+  if (typeof pf === "number") s.f = pf;
+  if (s.r + s.w === 0 && !s.u && !s.f) delete ST[t]; else ST[t] = s;
   saveStats();
 }
 function markUnl(i) {
@@ -5762,7 +5767,7 @@ function markUnl(i) {
 function unmarkUnl(i, pu) {
   var t = Q[i].t, s = stat(t);
   s.u = pu || 0;
-  if (s.r + s.w === 0 && !s.u) delete ST[t]; else ST[t] = s;
+  if (s.r + s.w === 0 && !s.u && !s.f) delete ST[t]; else ST[t] = s;
   saveStats();
 }
 function level(i) {
@@ -5775,7 +5780,15 @@ function level(i) {
   return "mid";
 }
 function lastWrong(i) { return stat(Q[i].t).h.slice(-1) === "0"; }
-function isWeak(i) { return level(i) !== "unl" && (level(i) === "low" || lastWrong(i)); }
+function isWeak(i) {
+  var f = stat(Q[i].t).f;
+  return level(i) !== "unl" && (f === 1 || (f === 0 && (level(i) === "low" || lastWrong(i))));
+}
+function setWeak(i, checked) {
+  if (!Number.isInteger(i) || i < 0 || i >= N) return;
+  var t = Q[i].t, s = stat(t);
+  s.f = checked ? 1 : -1; ST[t] = s; saveStats();
+}
 function weakKey(i) { var s = stat(Q[i].t), n = s.r + s.w; return (n ? s.r / n : 0.55) - (lastWrong(i) ? 0.01 : 0); }
 function candidates(filter, skipU, grades) {
   var out = [];
@@ -5790,7 +5803,7 @@ function candidates(filter, skipU, grades) {
 }
 function statsForCode() {
   var o = {};
-  for (var i = 0; i < N; i++) { var t = Q[i].t; if (ST[t]) { var s = stat(t); o[i] = [s.r, s.w, s.h, s.u]; } }
+  for (var i = 0; i < N; i++) { var t = Q[i].t; if (ST[t]) { var s = stat(t); o[i] = [s.r, s.w, s.h, s.u, s.f]; } }
   return o;
 }
 loadStats();
@@ -5865,7 +5878,7 @@ function refreshStart() {
   $("b-start").disabled = !WHO || n === 0;
 }
 function encodeState(s) {
-  var o = { o: s.order, p: s.pos, w: s.wrong, h: s.hist.map(function (x) { return [x.i, x.c ? 1 : 0, x.u ? 1 : 0, x.pu || 0]; }), l: s.unl || [], y: s.why || {}, r: s.round, f: s.firstCorrect, v: s.revealed ? 1 : 0, b: s.base || N, s: statsForCode(), u: PROFILES.indexOf(WHO), kind: testKind, e: s.selected || "" };
+  var o = { o: s.order, p: s.pos, w: s.wrong, h: s.hist.map(function (x) { return [x.i, x.c ? 1 : 0, x.u ? 1 : 0, x.pu || 0, x.pf]; }), l: s.unl || [], y: s.why || {}, r: s.round, f: s.firstCorrect, v: s.revealed ? 1 : 0, b: s.base || N, s: statsForCode(), u: PROFILES.indexOf(WHO), kind: testKind, e: s.selected || "" };
   if (testKind === "write") { o.ink = s.ink || []; o.inkOrder = s.inkOrder || []; }
   return "K5-" + btoa(JSON.stringify(o).replace(/[^\x00-\x7f]/g, function (c) { return "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"); }));
 }
@@ -5877,7 +5890,7 @@ function decodeState(t) {
     var okIdx = function (a) { return Array.isArray(a) && a.every(function (i) { return Number.isInteger(i) && i >= 0 && i < N; }); };
     if (!okIdx(o.o) || !okIdx(o.w) || !Array.isArray(o.h)) return null;
     if (!Number.isInteger(o.p) || o.p < 0 || o.p > o.o.length || !Number.isInteger(o.r) || o.r < 1) return null;
-    var hist = o.h.map(function (x) { return { i: x[0], c: !!x[1], u: !!x[2], pu: Number.isInteger(x[3]) ? x[3] : 0 }; });
+    var hist = o.h.map(function (x) { return { i: x[0], c: !!x[1], u: !!x[2], pu: Number.isInteger(x[3]) ? x[3] : 0, pf: [-1, 0, 1].includes(x[4]) ? x[4] : undefined }; });
     if (!hist.every(function (x) { return Number.isInteger(x.i) && x.i >= 0 && x.i < N; })) return null;
     var why = {};
     Object.keys(o.y || {}).forEach(function (k) { var c = normCause(o.y[k]); if (CAUSE[c] && Number.isInteger(+k)) why[k] = c; });
@@ -5887,7 +5900,7 @@ function decodeState(t) {
       Object.keys(o.s).forEach(function (k) {
         var i = +k, v = o.s[k];
         if (Number.isInteger(i) && i >= 0 && i < N && Array.isArray(v) && Number.isInteger(v[0]) && Number.isInteger(v[1]) && v[0] >= 0 && v[1] >= 0)
-          st[Q[i].t] = { r: v[0], w: v[1], h: String(v[2] || "").replace(/[^01]/g, "").slice(-6), u: Number.isInteger(v[3]) ? v[3] : 0 };
+          st[Q[i].t] = { r: v[0], w: v[1], h: String(v[2] || "").replace(/[^01]/g, "").slice(-6), u: Number.isInteger(v[3]) ? v[3] : 0, f: v[4] === 1 || v[4] === -1 ? v[4] : 0 };
       });
     }
     var base = (Number.isInteger(o.b) && o.b > 0) ? o.b : N;
@@ -6123,8 +6136,8 @@ function answer(correct, cause) {
     S.hist.push({ i: idx, c: false, u: true, pu: pu0 });
     S.unl.push(idx);
   } else {
-    var pu1 = record(idx, correct);
-    S.hist.push({ i: idx, c: correct, pu: pu1 });
+    var prev = record(idx, correct);
+    S.hist.push({ i: idx, c: correct, pu: prev.u, pf: prev.f });
     if (!correct) { S.wrong.push(idx); S.why[idx] = cause; }
   }
   picking = false;
@@ -6141,7 +6154,7 @@ function undo() {
   var last = S.hist.pop();
   if (S.vp) delete S.vp[last.i];
   if (last.u) { unmarkUnl(last.i, last.pu); S.unl.pop(); }
-  else { unrecord(last.i, last.c, last.pu); if (!last.c) { S.wrong.pop(); delete S.why[last.i]; } }
+  else { unrecord(last.i, last.c, last.pu, last.pf); if (!last.c) { S.wrong.pop(); delete S.why[last.i]; } }
   picking = false;
   if (S.pos >= S.order.length && S.round === 1) S.firstCorrect = null;
   S.pos--;
@@ -6351,7 +6364,7 @@ function renderStats() {
   }
   $("s-grid").innerHTML = idx.map(function (k) {
     var q = Q[k], s = stat(q.t), n = s.r + s.w;
-    return '<button type="button" class="gt lv-' + level(k) + '" data-i="' + k + '" aria-pressed="' + (k === detailI) + '" aria-label="' + q.t + '、' + LVNAME[level(k)] + '"><b>' + q.t + "</b><small>" + (level(k) === "unl" ? "未習" : (n ? s.r + "/" + n : "まだ")) + "</small></button>";
+    return '<button type="button" class="gt lv-' + level(k) + '" data-i="' + k + '" aria-pressed="' + (k === detailI) + '" aria-label="' + q.t + '、' + LVNAME[level(k)] + (isWeak(k) ? '、苦手チェックあり' : '') + '"><b>' + q.t + "</b><small>" + (level(k) === "unl" ? "未習" : (n ? s.r + "/" + n : "まだ")) + (isWeak(k) ? "・苦手" : "") + "</small></button>";
   }).join("");
   showDetail(detailI, true);
   $("b-stats-clear").textContent = clearArm ? "もう一度おすと、記録がすべて消えます" : "記録を消す";
@@ -6367,6 +6380,7 @@ function showDetail(i, keep) {
     "<p>" + LVNAME[level(i)] + (level(i) === "unl" ? "：「習っていない」と答えました（正解率には入れていません）" : (n ? "：" + n + "回中 " + s.r + "回 正解（" + Math.round(s.r / n * 100) + "%）" : "：まだこたえていません")) + "</p>" +
     (rec ? '<p class="note">さいごの結果（古い順）：' + rec + "</p>" : "") +
     '<p class="note">' + h.m + "</p>" +
+    (level(i) !== "unl" ? '<label class="weak-check"><input type="checkbox" data-weak' + (isWeak(i) ? ' checked' : '') + '>苦手</label><p class="note">間違えると自動でチェックが付きます。手動でも変更できます。</p>' : "") +
     (s.u ? '<button type="button" class="btn ghost" data-act="clr-unl" data-i="' + i + '">習ったので、出題にもどす</button>' : "");
   if (!keep) {
     Array.prototype.forEach.call($("s-grid").children, function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-i") === i)); });
@@ -6377,8 +6391,15 @@ $("s-detail").onclick = function (e) {
   if (!b) return;
   var t = Q[+b.getAttribute("data-i")].t, s = stat(t);
   s.u = 0;
-  if (s.r + s.w === 0) delete ST[t]; else ST[t] = s;
+  if (s.r + s.w === 0 && !s.f) delete ST[t]; else ST[t] = s;
   saveStats(); renderStats();
+};
+$("s-detail").onchange = function (e) {
+  if (!e.target.matches("input[data-weak]") || detailI < 0) return;
+  setWeak(detailI, e.target.checked);
+  renderStats();
+  var selected = $("s-detail").querySelector("[data-weak]");
+  if (selected) selected.focus();
 };
 $("s-grades").onclick = function (e) {
   var b = e.target.closest("button[data-g]");
