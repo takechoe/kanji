@@ -56,3 +56,11 @@ EXは94字から、追加プリントの解答に含まれる「介」「歓」�
 
 - `index.html` に画面、スタイル、出題データ、学習処理をまとめています。
 - GitHub Pages で公開しています。公開設定はリポジトリの **Settings → Pages** から確認できます。
+
+## 書き順のお手本
+
+書き取りの正解画面では、各マスの漢字を1画ずつ順番に表示します。「書き順をもう一度見る」で再生できます。複数文字は左から順に再生します。
+
+筆順データは [KanjiVG](https://kanjivg.tagaini.net/)（Copyright Ulrich Apel and contributors、[CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/)）を使用しています。SVGの筆画パスを抽出してアニメーション表示しています。元データとその派生筆順データは同ライセンスに従います。[原本](https://github.com/KanjiVG/kanjivg/tree/r20250816)。
+
+筆順データは表示時に外部CDNから取得するため、ネット接続が必要です。取得できない場合も従来のお手本を表示します。教科書によって筆順や字形が異なる場合があります。
