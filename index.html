@@ -265,6 +265,8 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
     <div id="model-answer" class="stack" hidden>
       <p class="answer-note">お手本</p>
       <div class="squares" id="model-squares" aria-hidden="true"></div>
+      <button class="btn ghost" id="b-strokes" type="button">書き順をもう一度見る</button>
+      <p class="answer-note" id="stroke-status" aria-live="polite"></p>
     </div>
     <button class="btn ghost" id="b-hint" type="button">ヒント（ことばの意味）</button>
     <button class="btn" id="b-reveal" type="button">答えを見る</button>
@@ -6168,6 +6170,85 @@ function streakInfo(hist) {
   });
   return { current: current, best: best };
 }
+
+// KanjiVG: stroke paths, CC BY-SA 3.0. See README.md for attribution.
+var strokeCache = new Map(), strokeRun = 0;
+function strokePaths(c) {
+  if (strokeCache.has(c)) return strokeCache.get(c);
+  var hex = c.codePointAt(0).toString(16).padStart(5, "0");
+  var url = "https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@r20250816/kanji/" + hex + ".svg";
+  var promise = fetch(url).then(function (r) {
+    if (!r.ok) throw Error("stroke data unavailable");
+    return r.text();
+  }).then(function (xml) {
+    var doc = new DOMParser().parseFromString(xml, "image/svg+xml");
+    var paths = Array.from(doc.querySelectorAll("path")).filter(function (p) {
+      return /-s\d+$/.test(p.id);
+    }).sort(function (a,b) {
+      return Number(a.id.match(/-s(\d+)$/)[1]) - Number(b.id.match(/-s(\d+)$/)[1]);
+    }).map(function (p) { return p.getAttribute("d"); });
+    if (!paths.length || paths.some(function (p) { return !p; })) throw Error("no strokes");
+    return paths;
+  }).catch(function (e) { strokeCache.delete(c); throw e; });
+  strokeCache.set(c, promise);
+  return promise;
+}
+function showStrokeOrder(chars, word) {
+  var run = ++strokeRun, box = $("model-squares"), status = $("stroke-status");
+  var squares = Array.from(box.children);
+  status.textContent = "書き順を読み込み中…";
+  Promise.all(chars.map(strokePaths)).then(function (all) {
+    if (run !== strokeRun || !box.isConnected || !squares.every(function (el) { return el.parentNode === box; })) return;
+    var ns = "http://www.w3.org/2000/svg";
+    var drawings = all.map(function (paths, i) {
+      var svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("viewBox", "0 0 109 109");
+      svg.setAttribute("width", "100%"); svg.setAttribute("height", "100%");
+      svg.setAttribute("aria-label", chars[i] + "の書き順");
+      svg.style.cssText = "width:100%;height:100%;grid-area:1/1;color:inherit";
+      var lines = paths.map(function (d) {
+        var p = document.createElementNS(ns, "path");
+        p.setAttribute("d", d); p.setAttribute("fill", "none");
+        p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "3.5");
+        p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
+        p.style.visibility = "hidden"; svg.appendChild(p); return p;
+      });
+      squares[i].replaceChildren(svg); return lines;
+    });
+    var delay = 0;
+    drawings.forEach(function (lines, i) {
+      lines.forEach(function (p, j) {
+        var len = p.getTotalLength();
+        p.style.strokeDasharray = String(len);
+        p.style.strokeDashoffset = String(len);
+        var start = delay, duration = 350;
+        delay += duration + 100;
+        setTimeout(function () {
+          if (run !== strokeRun || !p.isConnected) return;
+          p.style.visibility = "visible";
+          status.textContent = (i + 1) + "字目：" + (j + 1) + " / " + lines.length + "画";
+          if (p.animate) {
+            p.animate([{strokeDashoffset: String(len)}, {strokeDashoffset: "0"}], {duration: duration, fill: "forwards"});
+          }
+          p.style.strokeDashoffset = "0";
+        }, start);
+      });
+    });
+    setTimeout(function () { if (run === strokeRun) status.textContent = "書き順のお手本（全" + all.reduce(function (n, a) { return n + a.length; }, 0) + "画）"; }, delay);
+  }).catch(function () {
+    if (run === strokeRun) status.textContent = "書き順を取得できませんでした。通信環境を確認してください。";
+  });
+}
+$("b-strokes").onclick = function () {
+  if (S && S.revealed && S.pos < S.order.length && testKind !== "read") {
+    var q = qv(S.order[S.pos]);
+    $("model-squares").innerHTML = Array.from(q.a).map(function (c) {
+      return '<div class="sq">' + mark(c, q.t) + '</div>';
+    }).join("");
+    showStrokeOrder(Array.from(q.a), q.t);
+  }
+};
+
 function renderStreak() {
   var n = streakInfo(S.hist).current, el = $("q-streak");
   el.hidden = n < 2;
@@ -6201,6 +6282,7 @@ function render() {
   $("model-squares").innerHTML = S.revealed ? Array.from(q.a).map(function (c) {
     return '<div class="sq">' + mark(c, q.t) + '</div>';
   }).join("") : "";
+  if (S.revealed) showStrokeOrder(Array.from(q.a), q.t);
   $("q-pos").textContent = (S.pos + 1) + " / " + S.order.length;
   $("q-round").textContent = gradeName(q.g) + (q.set ? " 第" + q.set + "回・第" + q.no + "問" : "") + (S.round > 1 ? "・やり直し " + (S.round - 1) + "回目" : "");
   $("q-bar").style.width = (S.pos / S.order.length * 100) + "%";
