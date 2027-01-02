@@ -6149,27 +6149,7 @@ function streakInfo(hist) {
 }
 
 // KanjiVG: stroke paths, CC BY-SA 3.0. See README.md for attribution.
-var strokeCache = new Map(), strokeRun = 0;
-function strokePaths(c) {
-  if (strokeCache.has(c)) return strokeCache.get(c);
-  var hex = c.codePointAt(0).toString(16).padStart(5, "0");
-  var url = "https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@r20250816/kanji/" + hex + ".svg";
-  var promise = fetch(url).then(function (r) {
-    if (!r.ok) throw Error("stroke data unavailable");
-    return r.text();
-  }).then(function (xml) {
-    var doc = new DOMParser().parseFromString(xml, "image/svg+xml");
-    var paths = Array.from(doc.querySelectorAll("path")).filter(function (p) {
-      return /-s\d+$/.test(p.id);
-    }).sort(function (a,b) {
-      return Number(a.id.match(/-s(\d+)$/)[1]) - Number(b.id.match(/-s(\d+)$/)[1]);
-    }).map(function (p) { return p.getAttribute("d"); });
-    if (!paths.length || paths.some(function (p) { return !p; })) throw Error("no strokes");
-    return paths;
-  }).catch(function (e) { strokeCache.delete(c); throw e; });
-  strokeCache.set(c, promise);
-  return promise;
-}
+var strokeRun = 0;
 function showStrokeOrder(chars, word, onlyIndex) {
   var run = ++strokeRun, box = $("model-squares"), status = $("stroke-status");
   var indices = Number.isInteger(onlyIndex) ? [onlyIndex] : chars.map(function (_, i) { return i; });
@@ -6300,28 +6280,6 @@ function render() {
 }
 // 読みは同じ問題の正解を含む、重複のない4択を作る。
 // 手書きの座標をマスごとに保存する。
-function drawInk(canvas, strokes) {
-  var ctx = canvas.getContext("2d");
-  if (!ctx) return;
-  var scaleX = canvas.width / 300, scaleY = canvas.height / 300;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
-  var inkColor = getComputedStyle(canvas).color;
-  ctx.strokeStyle = ctx.fillStyle = inkColor && inkColor !== "rgba(0, 0, 0, 0)" ? inkColor : "#222";
-  ctx.globalAlpha = 1;
-  ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
-  (strokes || []).forEach(function (stroke) {
-    if (!stroke.length) return;
-    ctx.beginPath();
-    if (stroke.length === 1) {
-      ctx.arc(stroke[0][0], stroke[0][1], 3, 0, Math.PI * 2); ctx.fill(); return;
-    }
-    ctx.moveTo(stroke[0][0], stroke[0][1]);
-    stroke.slice(1).forEach(function (p) { ctx.lineTo(p[0], p[1]); });
-    ctx.stroke();
-  });
-}
 function setupInk(count) {
   var box = $("q-squares");
   box.dataset.count = String(count);
