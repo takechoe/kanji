@@ -139,7 +139,6 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
 .b-high { background: var(--ok); }
 .b-mid { background: var(--mid); }
 .b-low { background: var(--ng); }
-.b-unl { background: var(--mid); opacity: .4; }
 .b-new { background: transparent; }
 .gn { display: block; font-size: .78rem; color: var(--muted); }
 .seg label small { display: block; font-weight: 400; font-size: .75rem; color: var(--muted); }
@@ -151,13 +150,10 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
 .lv-mid { background: var(--mid-bg); color: var(--mid); }
 .lv-low { background: var(--ng-bg); color: var(--ng); }
 .lv-new { background: var(--card); color: var(--muted); border: 1px dashed var(--guide); }
-.lv-unl { background: transparent; color: var(--mid); border: 1px solid var(--mid); }
 .gtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.2rem, 1fr)); gap: 6px; }
 .gt { border: 0; border-radius: 8px; padding: 6px 2px; text-align: center; min-width: 0; color: var(--fg); }
 .gt.lv-new { border: 1px dashed var(--guide); }
-.gt.lv-unl { border: 1px dashed var(--mid); }
-.tile.unl { background: var(--mid-bg); }
-.gt b { display: block; font-family: var(--font-kanji); font-size: 1.7rem; font-weight: 400; line-height: 1.25; }
+.gt.gt b { display: block; font-family: var(--font-kanji); font-size: 1.7rem; font-weight: 400; line-height: 1.25; }
 .gt small { display: block; font-size: .72rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .gt[aria-pressed="true"] { outline: 3px solid var(--accent); outline-offset: 1px; }
 .code { width: 100%; min-height: 5.5rem; font: .8rem/1.4 ui-monospace, Menlo, Consolas, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); color: var(--fg); word-break: break-all; resize: vertical; }
