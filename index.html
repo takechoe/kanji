@@ -6181,6 +6181,7 @@ function showStrokeOrder(chars, word, onlyIndex) {
   Promise.all(indices.map(function (i) { return strokePaths(chars[i]); })).then(function (sets) {
     if (run !== strokeRun || !box.isConnected || !squares.every(function (el) { return el && el.parentNode; })) return;
     var ns = "http://www.w3.org/2000/svg", delay = 0;
+    var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     sets.forEach(function (paths, n) {
       var i = indices[n], svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", "0 0 109 109");
@@ -6192,10 +6193,11 @@ function showStrokeOrder(chars, word, onlyIndex) {
         p.setAttribute("d", d); p.setAttribute("fill", "none");
         p.setAttribute("stroke", "currentColor"); p.setAttribute("stroke-width", "3.5");
         p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
-        p.style.visibility = "hidden"; svg.appendChild(p); return p;
+        p.style.visibility = reduced ? "visible" : "hidden"; svg.appendChild(p); return p;
       });
       squares[n].replaceChildren(svg);
       lines.forEach(function (p, j) {
+        if (reduced) return;
         var len = p.getTotalLength(), startAt = delay, duration = 350;
         p.style.strokeDasharray = String(len);
         p.style.strokeDashoffset = String(len);
