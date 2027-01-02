@@ -5917,7 +5917,7 @@ var hintKey = "";
 function meanOn() { return !WHO || lsGet(nk(B_MEAN)) !== "0"; }
 function setMeanOn(v) { if (WHO) lsSet(nk(B_MEAN), v ? "1" : "0"); }
 var S = null;
-var $ = function (id) { return document.getElementById(id); };
+var $ = function (id) { var el = document.getElementById(id); if (!el) throw new Error("画面要素が見つかりません: " + id); return el; };
 
 function save() { if (WHO) lsSet(nk(kindKey(B_PROG)), JSON.stringify(S)); }
 function loadSaved() {
