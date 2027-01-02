@@ -89,6 +89,7 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
 .ink-judge { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; font-size: 100cqh; line-height: 1; font-weight: 900; opacity: .88; text-shadow: 0 1px 5px var(--card), 0 0 3px var(--card); }
 .ink-judge.ok { color: var(--ok); }
 .ink-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.ink-redo { min-height: 32px; padding: 4px 7px; font-size: .78rem; line-height: 1.2; }
 .ink-reason { margin: 0; min-height: 1.4em; max-width: min(9rem, 38vw); text-align: center; font-size: .82rem; line-height: 1.3; }
 .ink-reason.ok { color: var(--ok); }
 .ink-reason.ng { color: var(--ng); }
@@ -6322,6 +6323,25 @@ function setupInk(count) {
           cell.appendChild(reason);
         }
       }
+      var redo = document.createElement("button");
+      redo.type = "button";
+      redo.className = "link ink-redo";
+      redo.textContent = (S.revealed ? "この字を書き直す" : "この字だけ消す");
+      redo.setAttribute("aria-label", (index + 1) + "字目を書き直す");
+      redo.onclick = function () {
+        if (!S) return;
+        S.ink[index] = [];
+        if (S.inkOrder) S.inkOrder = S.inkOrder.filter(function (n) { return n !== index; });
+        /* 判定後の書き直しでは、このマスだけ消し、ほかの字の筆跡は残して再判定できるようにする。 */
+        S.revealed = false;
+        delete S.autoResults;
+        delete S.autoMessages;
+        delete S.autoCorrect;
+        delete S.autoResult;
+        save();
+        render();
+      };
+      cell.appendChild(redo);
       if (S.revealed) return;
       var active = null, pointer = null;
       function point(e) {
