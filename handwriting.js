@@ -1,4 +1,26 @@
 /* Shared handwriting utilities. Keep in sync between kanji and 4ji. */
+/* Draw normalized 300x300 handwriting data on any canvas size. */
+function drawInk(canvas, strokes) {
+  var ctx = canvas && canvas.getContext && canvas.getContext("2d");
+  if (!ctx) return;
+  var sx = canvas.width / 300, sy = canvas.height / 300;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.setTransform(sx, 0, 0, sy, 0, 0);
+  var color = getComputedStyle(canvas).color;
+  ctx.strokeStyle = ctx.fillStyle = color && color !== "rgba(0, 0, 0, 0)" ? color : "#222";
+  ctx.globalAlpha = 1;
+  ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  (strokes || []).forEach(function (stroke) {
+    if (!stroke || !stroke.length) return;
+    ctx.beginPath();
+    if (stroke.length === 1) { ctx.arc(stroke[0][0], stroke[0][1], 3, 0, Math.PI * 2); ctx.fill(); return; }
+    ctx.moveTo(stroke[0][0], stroke[0][1]);
+    stroke.slice(1).forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+    ctx.stroke();
+  });
+}
+
 function sampleInk(points) {
   if (!points || !points.length) return [];
   var lengths=[0], total=0;
