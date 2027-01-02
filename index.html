@@ -97,6 +97,9 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
 .judge { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .row { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .answer-note { text-align: center; color: var(--muted); font-size: .95rem; }
+.auto-mark { font-size: clamp(4.5rem, 22vw, 7rem); line-height: 1; font-weight: 800; text-align: center; }
+.auto-mark.ok { color: var(--ok); }
+.auto-mark.ng { color: var(--ng); }
 
 .home-actions { gap: 10px; }
 .home-settings { display: block; }
@@ -268,8 +271,9 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
     <button class="btn" id="b-auto" type="button">書いた字を判定する</button>
     <p id="auto-feedback" role="status" class="answer-note"></p>
     <div id="q-ans" hidden class="stack">
+      <div id="auto-mark" class="auto-mark" aria-live="assertive"></div>
       <div class="warn" id="q-warn" hidden></div>
-      <p class="answer-note">自動判定の結果です。</p>
+      <p class="answer-note" id="auto-result-text">自動判定の結果です。</p>
       <button class="btn" id="b-auto-next" type="button" hidden>つぎへ</button>
     </div>
     </div>
@@ -6241,6 +6245,9 @@ function render() {
   $("ink-tools").hidden = !!S.revealed;
   $("b-auto").hidden = !!S.revealed;
   $("auto-feedback").textContent = S.revealed ? (S.autoResult || "") : "";
+  $("auto-mark").textContent = S.revealed ? (S.autoCorrect ? "○" : "×") : "";
+  $("auto-mark").className = "auto-mark" + (S.revealed ? (S.autoCorrect ? " ok" : " ng") : "");
+  $("auto-result-text").textContent = S.revealed ? (S.autoCorrect ? "正解！よく書けました。" : "不正解。お手本を見て、書き順と形を確認しよう。") : "";
   if (!S.revealed) delete S.autoResult;
   $("model-answer").hidden = !S.revealed;
   $("model-squares").innerHTML = S.revealed ? Array.from(q.a).map(function (c) {
