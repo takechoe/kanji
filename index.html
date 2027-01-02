@@ -264,6 +264,8 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
     </div>
     <div id="model-answer" class="stack" hidden>
       <p class="answer-note">お手本</p>
+      <div class="squares" id="model-static"></div>
+      <p class="answer-note">書き順</p>
       <div class="squares" id="model-squares" aria-hidden="true"></div>
       <button class="btn ghost" id="b-strokes" type="button">書き順をもう一度見る</button>
       <p class="answer-note" id="stroke-status" aria-live="polite"></p>
@@ -6280,6 +6282,10 @@ function render() {
   $("ink-tools").hidden = !!S.revealed;
   $("model-answer").hidden = !S.revealed;
   $("model-squares").innerHTML = S.revealed ? Array.from(q.a).map(function (c) {
+    return '<div class="sq">' + mark(c, q.t) + '</div>';
+  }).join("") : "";
+  $("model-static").dataset.count = String(q.a.length);
+  $("model-static").innerHTML = S.revealed ? Array.from(q.a).map(function (c) {
     return '<div class="sq">' + mark(c, q.t) + '</div>';
   }).join("") : "";
   if (S.revealed) showStrokeOrder(Array.from(q.a), q.t);
