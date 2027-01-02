@@ -271,20 +271,10 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
     <button class="btn ghost" id="b-hint" type="button">ヒント（ことばの意味）</button>
     <button class="btn" id="b-auto" type="button">書いた字を判定する</button>
     <p id="auto-feedback" role="status" class="answer-note"></p>
-    <button class="btn ghost" id="b-reveal" type="button">答えを見る</button>
     <div id="q-ans" hidden class="stack">
       <div class="warn" id="q-warn" hidden></div>
       <p class="answer-note">書いた字とお手本を見くらべよう。</p>
       <button class="btn" id="b-auto-next" type="button" hidden>つぎへ</button>
-      <div class="judge" id="judge">
-        <button class="btn ok" id="b-ok" type="button">○ あっていた</button>
-        <button class="btn ng" id="b-ng" type="button">× まちがえた</button>
-      </div>
-      <div class="why" id="why" hidden>
-        <p class="answer-note">どうして？</p>
-        <button class="btn ng" id="w-miss" type="button">書きまちがえた</button>
-        <button class="link" id="w-back" type="button">もどる</button>
-      </div>
     </div>
     </div>
     <div id="read-controls" class="stack" hidden>
@@ -6286,9 +6276,6 @@ function render() {
   bw.setAttribute("aria-valuenow", S.pos);
   $("q-ans").hidden = !S.revealed;
   $("b-auto-next").hidden = !S.autoResult;
-  $("judge").hidden = picking || !!S.autoResult;
-  $("why").hidden = !picking;
-  $("b-reveal").hidden = S.revealed;
   $("b-undo").disabled = S.hist.length === 0;
   if (!S.revealed) $("b-reveal").focus({ preventScroll: true });
 }
@@ -6420,7 +6407,6 @@ $("read-next").onclick = function () {
   var q = qv(S.order[S.pos]), ok = normalizeReading(S.selected) === normalizeReading(q.rd);
   answer(ok, ok ? undefined : "miss");
 };
-function reveal() { S.revealed = true; save(); render(); $("q-ans").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
 function answer(correct, cause) {
   var idx = S.order[S.pos];
   S.vp = S.vp || {}; S.vp[idx] = qv(idx).k;
@@ -6581,11 +6567,6 @@ $("o-limit").onchange = refreshStart;
 $("gr-all").onclick = function () { Array.prototype.forEach.call(document.querySelectorAll('input[name="grade"]'), function (el) { el.checked = true; }); refreshStart(); };
 $("gr-none").onclick = function () { Array.prototype.forEach.call(document.querySelectorAll('input[name="grade"]'), function (el) { el.checked = false; }); refreshStart(); };
 $("b-resume").onclick = function () { var s = loadSaved(); if (s) { S = s; picking = false; render(); } };
-$("b-reveal").onclick = reveal;
-$("b-ok").onclick = function () { answer(true); };
-$("b-ng").onclick = function () { picking = true; render(); };
-$("w-miss").onclick = function () { answer(false, "miss"); };
-$("w-back").onclick = function () { picking = false; render(); };
 $("b-undo").onclick = undo;
 $("b-home").onclick = home;
 $("sv-make").onclick = function () {
