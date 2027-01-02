@@ -86,6 +86,9 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
 .squares { flex-wrap: wrap; }
 .sq.ink-pad { position: relative; overflow: hidden; }
 .ink-pad canvas { width: 100%; height: 100%; display: block; position: absolute; inset: 0; touch-action: none; cursor: crosshair; }
+.ink-judge { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; pointer-events: none; font-size: clamp(3rem, 14vw, 4.5rem); line-height: 1; font-weight: 900; text-shadow: 0 1px 4px var(--card); }
+.ink-judge.ok { color: var(--ok); }
+.ink-judge.ng { color: var(--ng); }
 .sq {
   width: min(9rem, 38vw); aspect-ratio: 1; background-color: var(--card); border: 2px solid var(--guide); border-radius: 4px;
   background-image:
@@ -6301,6 +6304,13 @@ function setupInk(count) {
       canvas.setAttribute("aria-label", (index + 1) + "字目の手書きマス");
       pad.appendChild(canvas); box.appendChild(pad);
       drawInk(canvas, S.ink[index]);
+      if (S.revealed && Array.isArray(S.autoResults)) {
+        var judge = document.createElement("span");
+        judge.className = "ink-judge " + (S.autoResults[index] ? "ok" : "ng");
+        judge.textContent = S.autoResults[index] ? "○" : "×";
+        judge.setAttribute("aria-label", (index + 1) + "字目：" + (S.autoResults[index] ? "正解" : "不正解"));
+        pad.appendChild(judge);
+      }
       if (S.revealed) return;
       var active = null, pointer = null;
       function point(e) {
@@ -6405,7 +6415,7 @@ function answer(correct, cause) {
   if(!correct){S.wrong.push(idx);S.why[idx]=cause||"miss";}
   picking=false;S.pos++;
   delete S.selected;delete S.draft;delete S.ink;delete S.inkOrder;
-  delete S.autoResult;delete S.autoCorrect;
+  delete S.autoResult;delete S.autoCorrect;delete S.autoResults;
   S.revealed=false;save();render();
 }
 function undo() {
@@ -6417,6 +6427,7 @@ function undo() {
   picking=false;
   if(S.pos>=S.order.length&&S.round===1)S.firstCorrect=null;
   S.pos--;delete S.draft;delete S.selected;delete S.ink;delete S.inkOrder;
+  delete S.autoResult;delete S.autoCorrect;delete S.autoResults;
   S.revealed=false;save();render();
 }
 function renderResult() {
@@ -6678,6 +6689,7 @@ $("b-auto").onclick=async function(){
       return compareInk(ink[i],paths);
     });
     var ok=results.every(function(x){return x.ok;});
+    S.autoResults=results.map(function(x){return !!x.ok;});
     S.autoCorrect=ok;
     S.autoResult=ok ? "○ 正解！ よく書けました。" : "× もう少し！ "+results.map(function(x,i){return x.ok?"":(i+1)+"字目："+x.message;}).filter(Boolean).join(" ");
     S.revealed=true;save();render();$("q-ans").scrollIntoView({block:"nearest",behavior:"smooth"});
