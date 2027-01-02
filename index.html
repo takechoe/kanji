@@ -6612,35 +6612,29 @@ function sampleInk(points) {
 var sampleCache = new Map();
 function strokeSamples(c) {
   if (sampleCache.has(c)) return sampleCache.get(c);
-  var hex = c.codePointAt(0).toString(16).padStart(5, "0");
-  var url = "https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@r20250816/kanji/" + hex + ".svg";
-  var promise = fetch(url).then(function(r) {
-    if (!r.ok) throw Error("stroke data unavailable");
-    return r.text();
-  }).then(function(xml) {
-    var doc = new DOMParser().parseFromString(xml, "image/svg+xml");
-    var root = document.importNode(doc.documentElement, true);
-    root.setAttribute("width", "109"); root.setAttribute("height", "109");
-    root.style.cssText = "position:fixed;left:-10000px;top:-10000px;width:109px;height:109px;visibility:hidden";
-    document.body.appendChild(root);
+  /* 書き順表示と同じKanjiVGパス取得処理を使い、SVGの座標変換に依存しない。 */
+  var promise = strokePaths(c).then(function(paths) {
+    var ns = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 109 109");
+    svg.setAttribute("width", "109"); svg.setAttribute("height", "109");
+    svg.style.cssText = "position:fixed;left:-10000px;top:-10000px;width:109px;height:109px;visibility:hidden";
+    document.body.appendChild(svg);
     try {
-      return Array.from(root.querySelectorAll("path")).filter(function(p) {
-        return /-s\d+$/.test(p.id);
-      }).sort(function(a,b) {
-        return Number(a.id.match(/-s(\d+)$/)[1]) - Number(b.id.match(/-s(\d+)$/)[1]);
-      }).map(function(p) {
-        var len=p.getTotalLength(), m=p.getCTM(), out=[];
-        if (!len || !m) throw Error("invalid stroke geometry");
-        for (var k=0;k<24;k++) {
-          var v=p.getPointAtLength(len*k/23);
-          var x=m.a*v.x+m.c*v.y+m.e, y=m.b*v.x+m.d*v.y+m.f;
-          out.push([x/109,y/109]);
+      return paths.map(function(d) {
+        var p = document.createElementNS(ns, "path");
+        p.setAttribute("d", d); svg.appendChild(p);
+        var len = p.getTotalLength(), out = [];
+        if (!len) throw Error("invalid stroke geometry");
+        for (var k = 0; k < 24; k++) {
+          var v = p.getPointAtLength(len * k / 23);
+          out.push([v.x / 109, v.y / 109]);
         }
         return out;
       });
-    } finally { root.remove(); }
+    } finally { svg.remove(); }
   }).catch(function(e) { sampleCache.delete(c); throw e; });
-  sampleCache.set(c,promise);
+  sampleCache.set(c, promise);
   return promise;
 }
 function compareInk(ink, paths) {
