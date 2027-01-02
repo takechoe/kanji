@@ -273,7 +273,7 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
     <p id="auto-feedback" role="status" class="answer-note"></p>
     <div id="q-ans" hidden class="stack">
       <div class="warn" id="q-warn" hidden></div>
-      <p class="answer-note">書いた字とお手本を見くらべよう。</p>
+      <p class="answer-note">自動判定の結果です。</p>
       <button class="btn" id="b-auto-next" type="button" hidden>つぎへ</button>
     </div>
     </div>
@@ -306,8 +306,6 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
       <h2 id="r-wrongtitle">まちがえた漢字</h2>
       <div class="tiles" id="r-tiles"></div>
       <button class="btn" id="b-retry" type="button">まちがえた問題だけ、もう一度</button>
-    </div>
-      <p class="note">点数に入っていません。習ったら、はじめの画面の「習っていない字」でためせます。</p>
     </div>
     <button class="btn ghost" id="b-stats2" type="button">漢字ごとの正解率を見る</button>
     <button class="btn ghost" id="b-restart" type="button">はじめの画面へ</button>
@@ -5944,12 +5942,11 @@ function loadStats() {
 function saveStats() { if (WHO) lsSet(nk(kindKey(B_STAT)), JSON.stringify(ST)); }
 function stat(t) { var s = ST[t]; return (s && typeof s.r === "number" && typeof s.w === "number") ? { r: s.r, w: s.w, h: String(s.h || ""), u: (typeof s.u === "number" ? s.u : 0), f: s.f === 1 || s.f === -1 ? s.f : 0 } : { r: 0, w: 0, h: "", u: 0, f: 0 }; }
 function record(i, ok) {
-  var t = keyOf(Q[i]), s = stat(t), prev = { u: s.u, f: s.f };
+  var t = keyOf(Q[i]), s = stat(t), prev = { f: s.f };
   if (!ok) s.f = 1;
   else if (s.f === 0) s.f = isWeak(i) ? 1 : -1;
   if (ok) s.r++; else s.w++;
   s.h = (s.h + (ok ? "1" : "0")).slice(-6);
-  s.u = 0;
   ST[t] = s; saveStats();
   return prev;
 }
@@ -5957,9 +5954,8 @@ function unrecord(i, ok, pu, pf) {
   var t = keyOf(Q[i]), s = stat(t);
   if (ok && s.r > 0) s.r--; else if (!ok && s.w > 0) s.w--;
   s.h = s.h.slice(0, -1);
-  s.u = pu || 0;
   if (typeof pf === "number") s.f = pf;
-  if (s.r + s.w === 0 && !s.u && !s.f) delete ST[t]; else ST[t] = s;
+  if (s.r + s.w === 0 && !s.f) delete ST[t]; else ST[t] = s;
   saveStats();
 }
 function level(i) {
@@ -6062,7 +6058,7 @@ function refreshStart() {
   $("b-start").disabled = !WHO || n === 0;
 }
 function encodeState(s) {
-  var o = { o: s.order, p: s.pos, w: s.wrong, h: s.hist.map(function (x) { return [x.i, x.c ? 1 : 0, x.u ? 1 : 0, x.pu || 0, x.pf]; }), l: s.unl || [], y: s.why || {}, r: s.round, f: s.firstCorrect, v: s.revealed ? 1 : 0, b: s.base || N, s: statsForCode(), u: PROFILES.indexOf(WHO), kind: testKind, e: s.selected || "" };
+  var o = { o: s.order, p: s.pos, w: s.wrong, h: s.hist.map(function (x) { return [x.i, x.c ? 1 : 0, 0, 0, x.pf]; }), y: s.why || {}, r: s.round, f: s.firstCorrect, v: s.revealed ? 1 : 0, b: s.base || N, s: statsForCode(), u: PROFILES.indexOf(WHO), kind: testKind, e: s.selected || "" };
   if (testKind === "write") { o.ink = s.ink || []; o.inkOrder = s.inkOrder || []; }
   return "K5-" + btoa(JSON.stringify(o).replace(/[^\x00-\x7f]/g, function (c) { return "\\u" + c.charCodeAt(0).toString(16).padStart(4, "0"); }));
 }
@@ -6097,7 +6093,7 @@ function decodeState(t) {
       }).filter(function (stroke) { return stroke.length; });
     }) : [];
     var inkOrder = Array.isArray(o.inkOrder) ? o.inkOrder.filter(function (i) { return Number.isInteger(i) && i >= 0 && i < ink.length; }) : [];
-    return { kind: o.kind === "read" ? "read" : "write", order: o.o, pos: o.p, wrong: o.w, hist: hist, why: why, round: o.r, firstCorrect: fc, revealed: !!o.v, selected: typeof o.e === "string" ? o.e : "", ink: ink, inkOrder: inkOrder, base: base, unl: okIdx(o.l) ? o.l : [], stats: st, who: PROFILES[o.u] || null };
+    return { kind: o.kind === "read" ? "read" : "write", order: o.o, pos: o.p, wrong: o.w, hist: hist, why: why, round: o.r, firstCorrect: fc, revealed: !!o.v, selected: typeof o.e === "string" ? o.e : "", ink: ink, inkOrder: inkOrder, base: base, stats: st, who: PROFILES[o.u] || null };
   } catch (e) { return null; }
 }
 function shuffle(a) {
@@ -6126,13 +6122,13 @@ function newGame(o) {
   else if (o.mode === "weak") order.sort(function (a, b) { return weakKey(a) - weakKey(b) || a - b; });
   if (o.limit > 0 && order.length > o.limit) order = order.slice(0, o.limit);
   if (!order.length) return;
-  S = { kind: testKind, order: order, pos: 0, wrong: [], hist: [], why: {}, unl: [], round: 1, firstCorrect: null, revealed: false, base: order.length, vp: {} };
+  S = { kind: testKind, order: order, pos: 0, wrong: [], hist: [], why: {}, round: 1, firstCorrect: null, revealed: false, base: order.length, vp: {} };
   save(); render();
 }
 function streakInfo(hist) {
   var current = 0, best = 0;
   (hist || []).forEach(function (h) {
-    current = h.c && !h.u ? current + 1 : 0;
+    current = h.c ? current + 1 : 0;
     best = Math.max(best, current);
   });
   return { current: current, best: best };
