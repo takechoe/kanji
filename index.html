@@ -6666,13 +6666,18 @@ $("b-auto").onclick=async function(){
   var game=S, pos=S.pos, q=qv(S.order[pos]), chars=Array.from(q.a);
   var ink=(S.ink||[]).map(function(a){return a.map(function(b){return b.map(function(p){return p.slice();});});});
   var fb=$("auto-feedback"), btn=$("b-auto");
-  if(chars.some(function(c,i){return !ink[i] || !ink[i].length;})){fb.textContent="すべてのマスに書いてね。";return;}
   btn.disabled=true;fb.textContent="判定中…";
   try{
-    var all=await Promise.all(chars.map(strokeSamples));
+    /* 書いていないマスも不正解として扱い、1文字だけ・未記入でも判定を完了する。 */
+    var all=await Promise.all(chars.map(function(c,i){
+      return ink[i] && ink[i].length ? strokeSamples(c) : Promise.resolve(null);
+    }));
     if(S!==game || S.pos!==pos || S.revealed) return;
     if(JSON.stringify(ink)!==JSON.stringify(S.ink)){fb.textContent="書いた内容が変わりました。もう一度判定してね。";return;}
-    var results=all.map(function(paths,i){return compareInk(ink[i],paths);});
+    var results=all.map(function(paths,i){
+      if(!ink[i] || !ink[i].length) return {ok:false,message:"書いていません。"};
+      return compareInk(ink[i],paths);
+    });
     var ok=results.every(function(x){return x.ok;});
     S.autoCorrect=ok;
     S.autoResult=ok ? "○ 正解！ よく書けました。" : "× もう少し！ "+results.map(function(x,i){return x.ok?"":(i+1)+"字目："+x.message;}).filter(Boolean).join(" ");
