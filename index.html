@@ -6752,27 +6752,57 @@ function sampleInk(points) {
   }
   return out;
 }
+
+var sampleCache = new Map();
+function strokeSamples(c) {
+  if (sampleCache.has(c)) return sampleCache.get(c);
+  var hex = c.codePointAt(0).toString(16).padStart(5, "0");
+  var url = "https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@r20250816/kanji/" + hex + ".svg";
+  var promise = fetch(url).then(function(r) {
+    if (!r.ok) throw Error("stroke data unavailable");
+    return r.text();
+  }).then(function(xml) {
+    var doc = new DOMParser().parseFromString(xml, "image/svg+xml");
+    var root = document.importNode(doc.documentElement, true);
+    root.setAttribute("width", "109"); root.setAttribute("height", "109");
+    root.style.cssText = "position:fixed;left:-10000px;top:-10000px;width:109px;height:109px;visibility:hidden";
+    document.body.appendChild(root);
+    try {
+      return Array.from(root.querySelectorAll("path")).filter(function(p) {
+        return /-s\d+$/.test(p.id);
+      }).sort(function(a,b) {
+        return Number(a.id.match(/-s(\d+)$/)[1]) - Number(b.id.match(/-s(\d+)$/)[1]);
+      }).map(function(p) {
+        var len=p.getTotalLength(), m=p.getCTM(), out=[];
+        if (!len || !m) throw Error("invalid stroke geometry");
+        for (var k=0;k<24;k++) {
+          var v=p.getPointAtLength(len*k/23);
+          var x=m.a*v.x+m.c*v.y+m.e, y=m.b*v.x+m.d*v.y+m.f;
+          out.push([x/109,y/109]);
+        }
+        return out;
+      });
+    } finally { root.remove(); }
+  }).catch(function(e) { sampleCache.delete(c); throw e; });
+  sampleCache.set(c,promise);
+  return promise;
+}
 function compareInk(ink, paths) {
-  if(ink.length!==paths.length) return {ok:false, message:"画数がちがうかもしれません。"};
-  var ns="http://www.w3.org/2000/svg", worst=0, sum=0;
-  var svg=document.createElementNS(ns,"svg");
-  svg.setAttribute("viewBox","0 0 109 109");
-  svg.style.cssText="position:absolute;width:1px;height:1px;left:-10000px;top:-10000px";
-  document.body.appendChild(svg);
-  try {
-    paths.forEach(function(d,i){
-      var p=document.createElementNS(ns,"path"); p.setAttribute("d",d); svg.appendChild(p);
-      var len=p.getTotalLength(), a=sampleInk(ink[i]), err=0;
-      if(!a.length || !len){worst=Infinity;return;}
-      for(var k=0;k<20;k++){
-        var v=p.getPointAtLength(len*k/19);
-        err+=Math.hypot(a[k][0]/300-v.x/109,a[k][1]/300-v.y/109)/20;
-      }
-      sum+=err;worst=Math.max(worst,err);
-      svg.removeChild(p);
-    });
-  } finally { svg.remove(); }
-  return {ok:sum/paths.length<0.20 && worst<0.32,message:"字の形や書き順をもう一度見くらべよう。"};
+  if (ink.length !== paths.length) return {ok:false,message:"画数がちがうかもしれません。"};
+  var worst=0,sum=0;
+  for (var i=0;i<ink.length;i++) {
+    var a=sampleInk(ink[i]);
+    if (!a.length || !paths[i] || !paths[i].length) return {ok:false,message:"線を読み取れませんでした。"};
+    var f=0,rev=0;
+    for (var k=0;k<20;k++) {
+      var j=Math.round(k*23/19), p=paths[i][j], q=paths[i][23-j];
+      f+=Math.hypot(a[k][0]/300-p[0],a[k][1]/300-p[1])/20;
+      rev+=Math.hypot(a[k][0]/300-q[0],a[k][1]/300-q[1])/20;
+    }
+    var err=Math.min(f,rev);
+    sum+=err; worst=Math.max(worst,err);
+  }
+  return {ok:sum/paths.length<0.23 && worst<0.38,message:"字の形や位置をお手本に近づけてみよう。"};
 }
 $("b-auto").onclick=async function(){
   if(!S || S.revealed) return;
@@ -6782,7 +6812,7 @@ $("b-auto").onclick=async function(){
   if(chars.some(function(c,i){return !ink[i] || !ink[i].length;})){fb.textContent="すべてのマスに書いてね。";return;}
   btn.disabled=true;fb.textContent="判定中…";
   try{
-    var all=await Promise.all(chars.map(strokePaths));
+    var all=await Promise.all(chars.map(strokeSamples));
     if(S!==game || S.pos!==pos || S.revealed) return;
     if(JSON.stringify(ink)!==JSON.stringify(S.ink)){fb.textContent="書いた内容が変わりました。もう一度判定してね。";return;}
     var results=all.map(function(paths,i){return compareInk(ink[i],paths);});
