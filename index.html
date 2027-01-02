@@ -6408,109 +6408,56 @@ $("read-next").onclick = function () {
   answer(ok, ok ? undefined : "miss");
 };
 function answer(correct, cause) {
-  var idx = S.order[S.pos];
-  S.vp = S.vp || {}; S.vp[idx] = qv(idx).k;
-  if (cause === "unlearned") {
-    var pu0 = markUnl(idx);
-    S.hist.push({ i: idx, c: false, u: true, pu: pu0 });
-    S.unl.push(idx);
-  } else {
-    var prev = record(idx, correct);
-    S.hist.push({ i: idx, c: correct, pu: prev.u, pf: prev.f });
-    if (!correct) { S.wrong.push(idx); S.why[idx] = cause; }
-  }
-  picking = false;
-  S.pos++;
-  delete S.selected;
-  delete S.draft;
-  delete S.ink;
-  delete S.inkOrder;
-  delete S.autoResult;
-  delete S.autoCorrect;
-  S.revealed = false;
-  save(); render();
+  var idx=S.order[S.pos];
+  S.vp=S.vp||{}; S.vp[idx]=qv(idx).k;
+  var prev=record(idx,correct);
+  S.hist.push({i:idx,c:correct,pu:prev.u,pf:prev.f});
+  if(!correct){S.wrong.push(idx);S.why[idx]=cause||"miss";}
+  picking=false;S.pos++;
+  delete S.selected;delete S.draft;delete S.ink;delete S.inkOrder;
+  delete S.autoResult;delete S.autoCorrect;
+  S.revealed=false;save();render();
 }
 function undo() {
-  if (!S.hist.length) return;
-  var last = S.hist.pop();
-  if (S.vp) delete S.vp[last.i];
-  if (last.u) { unmarkUnl(last.i, last.pu); S.unl.pop(); }
-  else { unrecord(last.i, last.c, last.pu, last.pf); if (!last.c) { S.wrong.pop(); delete S.why[last.i]; } }
-  picking = false;
-  if (S.pos >= S.order.length && S.round === 1) S.firstCorrect = null;
-  S.pos--;
-  delete S.draft;
-  delete S.selected;
-  delete S.ink;
-  delete S.inkOrder;
-  S.revealed = false;
-  save(); render();
+  if(!S.hist.length)return;
+  var last=S.hist.pop();
+  if(S.vp)delete S.vp[last.i];
+  unrecord(last.i,last.c,last.pu,last.pf);
+  if(!last.c){S.wrong.pop();delete S.why[last.i];}
+  picking=false;
+  if(S.pos>=S.order.length&&S.round===1)S.firstCorrect=null;
+  S.pos--;delete S.draft;delete S.selected;delete S.ink;delete S.inkOrder;
+  S.revealed=false;save();render();
 }
 function renderResult() {
-  var total = S.order.length, unl = S.unl.length;
-  var counted = total - unl;
-  var right = counted - S.wrong.length;
-  if (S.round === 1 && S.firstCorrect === null) { S.firstCorrect = right; save(); }
+  var total=S.order.length,right=total-S.wrong.length;
+  if(S.round===1&&S.firstCorrect===null){S.firstCorrect=right;save();}
   show("result");
-  var best = streakInfo(S.hist).best;
-  $("r-streak").hidden = best < 2;
-  $("r-streak").textContent = best >= 2 ? "今回の最高 " + best + "問連続正解！" : "";
-  $("r-title").textContent = S.round === 1 ? "最終結果（" + (S.base || N) + "問）" : "やり直し " + (S.round - 1) + "回目の結果";
-  $("r-num").textContent = right;
-  $("r-sub").textContent = counted
-    ? counted + "問中 " + right + "問 正解（" + Math.round(right / counted * 100) + "%）" + (unl ? "　習っていない" + unl + "問をのぞく" : "")
-    : "習った字は出ませんでした";
-  var tag = $("r-tag");
-  tag.hidden = !(counted > 0 && S.wrong.length === 0);
-  tag.textContent = unl ? "習った字は全問正解" : "全問正解";
-  var f = $("r-first");
-  if (S.round > 1 && S.firstCorrect !== null) {
-    f.hidden = false;
-    f.textContent = "1回目の点数：" + S.firstCorrect + "点 / " + (S.base || N) + "問";
-  } else f.hidden = true;
-  var cs = { miss: 0 };
-  S.wrong.forEach(function (i) { if (cs[S.why[i]] !== undefined) cs[S.why[i]]++; });
-  var cb = $("r-causes");
-  cb.hidden = S.wrong.length === 0 && unl === 0;
-  if (!cb.hidden) {
-    var lines = ["miss"].map(function (k) { return "<p>" + CAUSE[k] + "：<b>" + cs[k] + "問</b></p>"; }).join("");
-    lines += "<p>習っていない：<b>" + unl + "問</b>（点数にも、まちがいにも数えません）</p>";
-    var tip = cs.miss ? (testKind === "read"
-      ? '<p class="tip">正しい読みを、文の中で声に出して読んでみましょう。</p>'
-      : '<p class="tip">まちがえた字は、書く前にことばの意味を声に出して言い、漢字の形をよく見てから書きましょう。</p>') : "";
-    cb.innerHTML = "<h2>まちがえ方</h2>" + lines + tip;
+  var best=streakInfo(S.hist).best;
+  $("r-streak").hidden=best<2;
+  $("r-streak").textContent=best>=2?"今回の最高 "+best+"問連続正解！":"";
+  $("r-title").textContent=S.round===1?"最終結果（"+(S.base||N)+"問）":"やり直し "+(S.round-1)+"回目の結果";
+  $("r-num").textContent=right;
+  $("r-sub").textContent=total+"問中 "+right+"問 正解（"+Math.round(right/total*100)+"%）";
+  $("r-tag").hidden=!(total>0&&S.wrong.length===0);$("r-tag").textContent="全問正解";
+  var f=$("r-first");
+  if(S.round>1&&S.firstCorrect!==null){f.hidden=false;f.textContent="1回目の点数："+S.firstCorrect+"点 / "+(S.base||N)+"問";}else f.hidden=true;
+  var cs={miss:0};S.wrong.forEach(function(i){if(cs[S.why[i]]!==undefined)cs[S.why[i]]++;});
+  var cb=$("r-causes");cb.hidden=S.wrong.length===0;
+  if(!cb.hidden){
+    var tip=cs.miss?(testKind==="read"?'<p class="tip">正しい読みを、文の中で声に出して読んでみましょう。</p>':'<p class="tip">まちがえた字は、書く前にことばの意味を声に出して言い、漢字の形をよく見てから書きましょう。</p>'):"";
+    cb.innerHTML="<h2>まちがえ方</h2><p>"+CAUSE.miss+"：<b>"+cs.miss+"問</b></p>"+tip;
   }
-  var gsum = {};
-  S.hist.forEach(function (h) {
-    if (h.u) return;
-    var g = Q[h.i].g;
-    if (!gsum[g]) gsum[g] = { n: 0, r: 0 };
-    gsum[g].n++; if (h.c) gsum[g].r++;
-  });
-  var gk = Object.keys(gsum).sort();
-  var gb = $("r-grades");
-  gb.hidden = gk.length < 2;
-  if (!gb.hidden) gb.innerHTML = "<h2>学年ごとの結果</h2>" + gk.map(function (g) { var x = gsum[g]; return "<p>" + gradeName(+g) + "：<b>" + x.r + "問</b> / " + x.n + "問（" + Math.round(x.r / x.n * 100) + "%）</p>"; }).join("");
-  var box = $("r-wrongbox");
-  box.hidden = S.wrong.length === 0;
-  if (S.wrong.length) {
-    $("r-wrongtitle").textContent = (testKind === "read" ? "読みをまちがえた問題" : "まちがえた漢字") + "（" + S.wrong.length + "問）";
-    $("b-retry").textContent = "まちがえた" + S.wrong.length + "問だけをもう一度";
-    $("r-tiles").innerHTML = S.wrong.map(function (i) {
-      var q = qv(i, (S.vp || {})[i]);
-      return '<div class="tile"><b>' + markWord(q.a, q.t) + "</b><small>" + q.rd + "</small>" + (CSHORT[S.why[i]] ? '<span class="cause">' + CSHORT[S.why[i]] + "</span>" : "") + "</div>";
-    }).join("");
+  var gsum={};S.hist.forEach(function(h){var g=Q[h.i].g;if(!gsum[g])gsum[g]={n:0,r:0};gsum[g].n++;if(h.c)gsum[g].r++;});
+  var gk=Object.keys(gsum).sort(),gb=$("r-grades");gb.hidden=gk.length<2;
+  if(!gb.hidden)gb.innerHTML="<h2>学年ごとの結果</h2>"+gk.map(function(g){var x=gsum[g];return "<p>"+gradeName(+g)+"：<b>"+x.r+"問</b> / "+x.n+"問（"+Math.round(x.r/x.n*100)+"%）</p>";}).join("");
+  var box=$("r-wrongbox");box.hidden=S.wrong.length===0;
+  if(S.wrong.length){
+    $("r-wrongtitle").textContent=(testKind==="read"?"読みをまちがえた問題":"まちがえた漢字")+"（"+S.wrong.length+"問）";
+    $("b-retry").textContent="まちがえた"+S.wrong.length+"問だけをもう一度";
+    $("r-tiles").innerHTML=S.wrong.map(function(i){var q=qv(i,(S.vp||{})[i]);return '<div class="tile"><b>'+markWord(q.a,q.t)+"</b><small>"+q.rd+"</small></div>";}).join("");
   }
-  var ub = $("r-unlbox");
-  ub.hidden = unl === 0;
-  if (unl) {
-    $("r-unltitle").textContent = "習っていない字（" + unl + "問）";
-    $("r-unltiles").innerHTML = S.unl.map(function (i) {
-      var q = qv(i, (S.vp || {})[i]);
-      return '<div class="tile unl"><b>' + markWord(q.a, q.t) + "</b><small>" + q.rd + "</small></div>";
-    }).join("");
-  }
-  $("b-restart").className = (S.wrong.length || unl) ? "btn ghost" : "btn";
+  $("b-restart").className=S.wrong.length?"btn ghost":"btn";
 }
 function retryWrong() {
   S = { kind: testKind, order: shuffle(S.wrong.slice()), pos: 0, wrong: [], hist: [], why: {}, unl: [], round: S.round + 1, firstCorrect: S.firstCorrect, revealed: false, base: S.base, vp: {} };
