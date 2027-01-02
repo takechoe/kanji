@@ -6673,7 +6673,7 @@ $("b-auto").onclick=async function(){
       return ink[i] && ink[i].length ? strokeSamples(c) : Promise.resolve(null);
     }));
     if(S!==game || S.pos!==pos || S.revealed) return;
-    if(JSON.stringify(ink)!==JSON.stringify(S.ink)){fb.textContent="書いた内容が変わりました。もう一度判定してね。";return;}
+    if(JSON.stringify(ink)!==JSON.stringify(S.ink||[])){fb.textContent="書いた内容が変わりました。もう一度判定してね。";return;}
     var results=all.map(function(paths,i){
       if(!ink[i] || !ink[i].length) return {ok:false,message:"書いていません。"};
       return compareInk(ink[i],paths);
