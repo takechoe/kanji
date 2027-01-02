@@ -277,6 +277,7 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
     <div id="q-ans" hidden class="stack">
       <div class="warn" id="q-warn" hidden></div>
       <p class="answer-note">書いた字とお手本を見くらべよう。</p>
+      <button class="btn" id="b-auto-next" type="button" hidden>つぎへ</button>
       <div class="judge" id="judge">
         <button class="btn ok" id="b-ok" type="button">○ あっていた</button>
         <button class="btn ng" id="b-ng" type="button">× まちがえた</button>
@@ -6301,7 +6302,8 @@ function render() {
   bw.setAttribute("aria-valuemax", S.order.length);
   bw.setAttribute("aria-valuenow", S.pos);
   $("q-ans").hidden = !S.revealed;
-  $("judge").hidden = picking;
+  $("b-auto-next").hidden = !S.autoResult;
+  $("judge").hidden = picking || !!S.autoResult;
   $("why").hidden = !picking;
   $("b-reveal").hidden = S.revealed;
   $("b-undo").disabled = S.hist.length === 0;
@@ -6455,6 +6457,7 @@ function answer(correct, cause) {
   delete S.ink;
   delete S.inkOrder;
   delete S.autoResult;
+  delete S.autoCorrect;
   S.revealed = false;
   save(); render();
 }
@@ -6777,12 +6780,14 @@ $("b-auto").onclick=async function(){
     if(JSON.stringify(ink)!==JSON.stringify(S.ink)){fb.textContent="書いた内容が変わりました。もう一度判定してね。";return;}
     var results=all.map(function(paths,i){return compareInk(ink[i],paths);});
     var ok=results.every(function(x){return x.ok;});
-    S.autoResult=ok ? "よく書けました！ お手本と確認しよう。" : "もう少し！ "+results.map(function(x,i){return x.ok?"":(i+1)+"字目："+x.message;}).filter(Boolean).join(" ");
+    S.autoCorrect=ok;
+    S.autoResult=ok ? "○ 正解！ よく書けました。" : "× もう少し！ "+results.map(function(x,i){return x.ok?"":(i+1)+"字目："+x.message;}).filter(Boolean).join(" ");
     reveal();
   }catch(e){if(S===game && S.pos===pos) fb.textContent="お手本データを読み込めません。答えを見て自分で確認してね。";}
   finally{btn.disabled=false;}
 };
 
+$("b-auto-next").onclick=function(){ if(S && S.revealed && S.autoResult) answer(!!S.autoCorrect,S.autoCorrect?undefined:"miss"); };
 home();
 </script>
 
