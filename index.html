@@ -211,7 +211,6 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
       <div class="seg" role="radiogroup" aria-label="出題する問題">
         <input type="radio" name="filter" id="f-all" value="all" checked><label for="f-all">全部<small id="c-all"></small></label>
         <input type="radio" name="filter" id="f-weak" value="weak"><label for="f-weak">にがてな字<small id="c-weak"></small></label>
-        <input type="radio" name="filter" id="f-unl" value="unl"><label for="f-unl">習っていない字<small id="c-unl"></small></label>
       </div>
       <h2>順番</h2>
       <div class="seg" role="radiogroup" aria-label="出題の順番">
@@ -226,7 +225,6 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
           <option value="30">30問</option><option value="50">50問</option><option value="100">100問</option>
         </select>
       </div>
-      <label class="chk"><input type="checkbox" id="o-skipu" checked><span>習っていない字を出さない（30日間）</span></label>
     </div>
       </div>
     </section>
@@ -284,9 +282,7 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
       </div>
       <div class="why" id="why" hidden>
         <p class="answer-note">どうして？</p>
-        <button class="btn ghost" id="w-unl" type="button">習っていない</button>
         <button class="btn ng" id="w-miss" type="button">書きまちがえた</button>
-        <p class="note">習っていない字は、点数に入りません。</p>
         <button class="link" id="w-back" type="button">もどる</button>
       </div>
     </div>
@@ -321,9 +317,6 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
       <div class="tiles" id="r-tiles"></div>
       <button class="btn" id="b-retry" type="button">まちがえた問題だけ、もう一度</button>
     </div>
-    <div id="r-unlbox" class="stack" hidden>
-      <h2 id="r-unltitle">習っていない字</h2>
-      <div class="tiles" id="r-unltiles"></div>
       <p class="note">点数に入っていません。習ったら、はじめの画面の「習っていない字」でためせます。</p>
     </div>
     <button class="btn ghost" id="b-stats2" type="button">漢字ごとの正解率を見る</button>
@@ -5955,7 +5948,6 @@ function loadSaved() {
   } catch (e) { return null; }
 }
 var ST = {};
-var UNL_MS = 30 * 24 * 3600 * 1000;
 function loadStats() {
   try { var j = JSON.parse(WHO ? lsGet(nk(kindKey(B_STAT))) : null); ST = (j && typeof j === "object") ? j : {}; } catch (e) { ST = {}; }
 }
@@ -5993,7 +5985,6 @@ function unmarkUnl(i, pu) {
 }
 function level(i) {
   var s = stat(keyOf(Q[i])), n = s.r + s.w;
-  if (s.u && Date.now() - s.u < UNL_MS) return "unl";
   if (!n) return "new";
   var acc = s.r / n;
   if (acc < 0.6) return "low";
@@ -6003,7 +5994,7 @@ function level(i) {
 function lastWrong(i) { return stat(keyOf(Q[i])).h.slice(-1) === "0"; }
 function isWeak(i) {
   var f = stat(keyOf(Q[i])).f;
-  return level(i) !== "unl" && (f === 1 || (f === 0 && (level(i) === "low" || lastWrong(i))));
+  return f === 1 || (f === 0 && (level(i) === "low" || lastWrong(i)));
 }
 function setWeak(i, checked) {
   if (!Number.isInteger(i) || i < 0 || i >= N) return;
@@ -6011,14 +6002,12 @@ function setWeak(i, checked) {
   s.f = checked ? 1 : -1; ST[t] = s; saveStats();
 }
 function weakKey(i) { var s = stat(keyOf(Q[i])), n = s.r + s.w; return (n ? s.r / n : 0.55) - (lastWrong(i) ? 0.01 : 0); }
-function candidates(filter, skipU, grades) {
+function candidates(filter, grades) {
   var out = [];
   for (var i = 0; i < N; i++) {
     if (!isActive(Q[i])) continue;
     if (grades && grades.indexOf(Q[i].g) < 0) continue;
     var lv = level(i);
-    if (filter === "unl") { if (stat(keyOf(Q[i])).u) out.push(i); continue; }
-    if (skipU && lv === "unl") continue;
     if (filter === "all" || (filter === "weak" && isWeak(i)) || (filter === "new" && lv === "new") || (filter === "skip" && lv !== "high")) out.push(i);
   }
   return out;
@@ -6039,7 +6028,7 @@ function selGrades() {
   return Array.prototype.map.call(document.querySelectorAll('input[name="grade"]:checked'), function (el) { return +el.value; });
 }
 function loadOpts() {
-  $("f-all").checked = true; $("m-rnd").checked = true; $("o-limit").value = "10"; $("o-skipu").checked = true;
+  $("f-all").checked = true; $("m-rnd").checked = true; $("o-limit").value = "10";
   var want = GRADES.filter(function (g) { return g !== 7; });
   try {
     var o = JSON.parse(WHO ? lsGet(nk(B_OPT)) : null);
@@ -6058,7 +6047,6 @@ function loadOpts() {
       }
       $("kind-read").checked = o.kind === "read";
       $("kind-write").checked = o.kind !== "read";
-      if (o.skipU === false) $("o-skipu").checked = false;
       var f = $("f-" + o.filter); if (f) f.checked = true;
       var m = $("m-" + o.mode); if (m) m.checked = true;
       if (["0", "10", "20", "30", "50", "100"].indexOf(String(o.limit)) >= 0) $("o-limit").value = String(o.limit);
@@ -6074,28 +6062,23 @@ function curOpts() {
     filter: document.querySelector('input[name="filter"]:checked').value,
     mode: document.querySelector('input[name="mode"]:checked').value,
     limit: +$("o-limit").value,
-    skipU: $("o-skipu").checked,
     grades: selGrades()
   };
 }
 function saveOpts() { if (WHO) lsSet(nk(B_OPT), JSON.stringify(curOpts())); }
 function refreshStart() {
-  var su = $("o-skipu").checked, gs = selGrades();
-  var cnt = {};
-  ["all", "weak", "unl"].forEach(function (k) {
-    cnt[k] = candidates(k, su, gs).length;
+  var gs = selGrades();
+  var cnt = { all: candidates("all", gs).length, weak: candidates("weak", gs).length };
+  ["all", "weak"].forEach(function (k) {
     $("c-" + k).textContent = cnt[k] + "字";
     $("f-" + k).disabled = cnt[k] === 0;
   });
   var sel = document.querySelector('input[name="filter"]:checked');
   if (!sel || sel.disabled) $("f-all").checked = true;
-  var o = curOpts();
-  var n = cnt[o.filter];
+  var o = curOpts(), n = cnt[o.filter];
   if (o.limit > 0 && n > o.limit) n = o.limit;
   var msg = gs.length ? n + "問" : "学年を1つ以上えらんでください。";
   if (gs.length && !Object.keys(ST).length) msg += "（「にがてな字」は、やったあとに使えます）";
-  var unlN = candidates("unl", false, gs).length;
-  if (unlN) msg += "　習っていない字：" + unlN + "字";
   $("st-msg").textContent = msg;
   $("b-start").disabled = !WHO || n === 0;
 }
@@ -6159,7 +6142,7 @@ function markWord(word, target) {
 }
 
 function newGame(o) {
-  var order = candidates(o.filter, o.skipU, o.grades);
+  var order = candidates(o.filter, o.grades);
   if (o.mode === "rnd") shuffle(order);
   else if (o.mode === "weak") order.sort(function (a, b) { return weakKey(a) - weakKey(b) || a - b; });
   if (o.limit > 0 && order.length > o.limit) order = order.slice(0, o.limit);
@@ -6595,14 +6578,12 @@ $( "b-start" ).onclick = function () {
 $("b-hint").onclick = function () { hintKey = S.order[S.pos] + ":" + S.pos + ":" + S.round; render(); };
 Array.prototype.forEach.call(document.querySelectorAll('input[name="filter"], input[name="mode"]'), function (el) { el.onchange = refreshStart; });
 $("o-limit").onchange = refreshStart;
-$("o-skipu").onchange = refreshStart;
 $("gr-all").onclick = function () { Array.prototype.forEach.call(document.querySelectorAll('input[name="grade"]'), function (el) { el.checked = true; }); refreshStart(); };
 $("gr-none").onclick = function () { Array.prototype.forEach.call(document.querySelectorAll('input[name="grade"]'), function (el) { el.checked = false; }); refreshStart(); };
 $("b-resume").onclick = function () { var s = loadSaved(); if (s) { S = s; picking = false; render(); } };
 $("b-reveal").onclick = reveal;
 $("b-ok").onclick = function () { answer(true); };
 $("b-ng").onclick = function () { picking = true; render(); };
-$("w-unl").onclick = function () { answer(false, "unlearned"); };
 $("w-miss").onclick = function () { answer(false, "miss"); };
 $("w-back").onclick = function () { picking = false; render(); };
 $("b-undo").onclick = undo;
