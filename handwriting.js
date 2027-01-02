@@ -47,6 +47,8 @@ function strokeSamples(c) {
   }).catch(function(e){sampleCache.delete(c);throw e;});sampleCache.set(c,promise);return promise;
 }
 function compareInk(ink,paths){
+  if (!Array.isArray(ink) || !ink.length) return {ok:false,message:"書いていません。"};
+  if (!Array.isArray(paths) || !paths.length) return {ok:false,message:"お手本を読み取れませんでした。"};
   if(ink.length!==paths.length)return {ok:false,message:"画数がちがうかもしれません。"};
   var worst=0,sum=0;
   for(var i=0;i<ink.length;i++){var a=sampleInk(ink[i]);if(!a.length||!paths[i])return {ok:false,message:"線を読み取れませんでした。"};var f=0,rev=0;for(var k=0;k<20;k++){var j=Math.round(k*23/19),p=paths[i][j],q=paths[i][23-j];f+=Math.hypot(a[k][0]/300-p[0],a[k][1]/300-p[1])/20;rev+=Math.hypot(a[k][0]/300-q[0],a[k][1]/300-q[1])/20;}var err=Math.min(f,rev);sum+=err;worst=Math.max(worst,err);}
