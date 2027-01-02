@@ -5962,17 +5962,6 @@ function unrecord(i, ok, pu, pf) {
   if (s.r + s.w === 0 && !s.u && !s.f) delete ST[t]; else ST[t] = s;
   saveStats();
 }
-function markUnl(i) {
-  var t = keyOf(Q[i]), s = stat(t), prev = s.u;
-  s.u = Date.now(); ST[t] = s; saveStats();
-  return prev;
-}
-function unmarkUnl(i, pu) {
-  var t = keyOf(Q[i]), s = stat(t);
-  s.u = pu || 0;
-  if (s.r + s.w === 0 && !s.u && !s.f) delete ST[t]; else ST[t] = s;
-  saveStats();
-}
 function level(i) {
   var s = stat(keyOf(Q[i])), n = s.r + s.w;
   if (!n) return "new";
@@ -6277,7 +6266,6 @@ function render() {
   $("q-ans").hidden = !S.revealed;
   $("b-auto-next").hidden = !S.autoResult;
   $("b-undo").disabled = S.hist.length === 0;
-  if (!S.revealed) $("b-reveal").focus({ preventScroll: true });
 }
 // 読みは同じ問題の正解を含む、重複のない4択を作る。
 // 手書きの座標をマスごとに保存する。
@@ -6554,11 +6542,7 @@ var statsGrade = 0;
 function inScope(i) { return isActive(Q[i]) && (statsGrade === 0 || Q[i].g === statsGrade); }
 function gradeRow(g, label) {
   var cnt={new:0,low:0,mid:0,high:0},r=0,w=0,tot=0;
-  for(var i=0;i<N;i++){
-    if(!isActive(Q[i])||(g&&Q[i].g!==g))continue;
-    tot++;cnt[level(i)]++;
-    var st=stat(keyOf(Q[i]));r+=st.r;w+=st.w;
-  }
+  for(var i=0;i<N;i++){if(!isActive(Q[i])||(g&&Q[i].g!==g))continue;tot++;cnt[level(i)]++;var st=stat(keyOf(Q[i]));r+=st.r;w+=st.w;}
   var pct=(r+w)?"正解率 "+Math.round(r/(r+w)*100)+"%（"+(r+w)+"回）":"まだ記録なし";
   var seg=function(k){return '<i class="b-'+k+'" style="width:'+(tot?cnt[k]/tot*100:0)+'%"></i>';};
   return '<button type="button" class="grow" data-g="'+g+'" aria-pressed="'+(g===statsGrade)+'"><span class="gh"><b>'+label+'</b><span>'+tot+(g===8?"問・":g===0?"件・":"字・")+pct+'</span></span><span class="gbar" aria-hidden="true">'+["high","mid","low","new"].map(seg).join("")+'</span><span class="gn">とくい '+cnt.high+"・ふつう "+cnt.mid+"・にがて "+cnt.low+"・まだ "+cnt.new+"</span></button>";
@@ -6570,17 +6554,12 @@ function renderStats() {
   $("s-sum").innerHTML='<span class="chip lv-low">にがて '+cnt.low+'字</span><span class="chip lv-mid">ふつう '+cnt.mid+'字</span><span class="chip lv-high">とくい '+cnt.high+'字</span><span class="chip lv-new">まだ '+cnt.new+'字</span><p class="note">'+(statsGrade?gradeName(statsGrade):"全学年")+"：これまでにこたえた回数 "+total+"回</p>";
   var idx=[];for(i=0;i<N;i++)if(inScope(i))idx.push(i);
   if(document.querySelector('input[name="sort"]:checked').value==="low")idx.sort(function(a,b){var an=stat(keyOf(Q[a])),bn=stat(keyOf(Q[b]));var ak=(an.r+an.w)?weakKey(a):9,bk=(bn.r+bn.w)?weakKey(b):9;return ak-bk||a-b;});
-  $("s-grid").innerHTML=idx.map(function(k){
-    var q=Q[k],st=stat(keyOf(q)),n=st.r+st.w;
-    return '<button type="button" class="gt lv-'+level(k)+'" data-i="'+k+'" aria-pressed="'+(k===detailI)+'" aria-label="'+(q.print?"第"+q.set+"回 第"+q.no+"問 "+q.a:q.t)+'、'+LVNAME[level(k)]+(isWeak(k)?'、苦手チェックあり':'')+'"><b>'+(q.print?q.a:q.t)+"</b><small>"+(n?st.r+"/"+n:"まだ")+(isWeak(k)?"・苦手":"")+"</small></button>";
-  }).join("");
+  $("s-grid").innerHTML=idx.map(function(k){var q=Q[k],st=stat(keyOf(q)),n=st.r+st.w;return '<button type="button" class="gt lv-'+level(k)+'" data-i="'+k+'" aria-pressed="'+(k===detailI)+'" aria-label="'+(q.print?"第"+q.set+"回 第"+q.no+"問 "+q.a:q.t)+'、'+LVNAME[level(k)]+(isWeak(k)?'、苦手チェックあり':'')+'"><b>'+(q.print?q.a:q.t)+"</b><small>"+(n?st.r+"/"+n:"まだ")+(isWeak(k)?"・苦手":"")+"</small></button>";}).join("");
   showDetail(detailI,true);
   $("b-stats-clear").textContent=clearArm?"もう一度おすと、記録がすべて消えます":"記録を消す";
 }
 function showDetail(i, keep) {
-  var box=$("s-detail");
-  if(i<0){box.hidden=true;return;}
-  detailI=i;
+  var box=$("s-detail");if(i<0){box.hidden=true;return;}detailI=i;
   var q=Q[i],st=stat(keyOf(q)),n=st.r+st.w,h=q.print?{m:""}:(H[q.t]||{m:""});
   var rec=st.h.split("").map(function(c){return c==="1"?"○":"×";}).join(" ");
   box.hidden=false;
