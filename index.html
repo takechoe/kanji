@@ -6242,7 +6242,6 @@ function render() {
   setupInk(q.a.length);
   $("ink-tools").hidden = !!S.revealed;
   $("b-auto").hidden = !!S.revealed;
-  $("b-write-unknown").hidden = !!S.revealed;
   $("auto-feedback").textContent = S.revealed ? (S.autoResult || "") : "";
   $("auto-mark").textContent = S.revealed ? (S.autoCorrect ? "○" : "×") : "";
   $("auto-mark").className = "auto-mark" + (S.revealed ? (S.autoCorrect ? " ok" : " ng") : "");
