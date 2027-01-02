@@ -5930,7 +5930,8 @@ function loadSaved() {
     if (!okIdx(j.order) || !okIdx(j.wrong) || j.pos < 0 || j.pos > j.order.length) return null;
     j.why = (j.why && typeof j.why === "object") ? j.why : {};
     j.base = (Number.isInteger(j.base) && j.base > 0) ? j.base : j.order.length;
-    j.unl = (Array.isArray(j.unl) && okIdx(j.unl)) ? j.unl : [];
+    if (Array.isArray(j.unl)) { j.unl.forEach(function(i){ if (j.wrong.indexOf(i)<0) j.wrong.push(i); }); delete j.unl; }
+    j.hist.forEach(function(h){ if(h && h.u){ h.u=false; h.c=false; if(j.wrong.indexOf(h.i)<0) j.wrong.push(h.i); } });
     Object.keys(j.why).forEach(function (k) { j.why[k] = normCause(j.why[k]); });
     return j;
   } catch (e) { return null; }
@@ -5940,7 +5941,7 @@ function loadStats() {
   try { var j = JSON.parse(WHO ? lsGet(nk(kindKey(B_STAT))) : null); ST = (j && typeof j === "object") ? j : {}; } catch (e) { ST = {}; }
 }
 function saveStats() { if (WHO) lsSet(nk(kindKey(B_STAT)), JSON.stringify(ST)); }
-function stat(t) { var s = ST[t]; return (s && typeof s.r === "number" && typeof s.w === "number") ? { r: s.r, w: s.w, h: String(s.h || ""), u: (typeof s.u === "number" ? s.u : 0), f: s.f === 1 || s.f === -1 ? s.f : 0 } : { r: 0, w: 0, h: "", u: 0, f: 0 }; }
+function stat(t) { var s = ST[t]; return (s && typeof s.r === "number" && typeof s.w === "number") ? { r: s.r, w: s.w, h: String(s.h || ""), f: s.f === 1 || s.f === -1 ? s.f : 0 } : { r: 0, w: 0, h: "", f: 0 }; }
 function record(i, ok) {
   var t = keyOf(Q[i]), s = stat(t), prev = { f: s.f };
   if (!ok) s.f = 1;
@@ -6070,7 +6071,8 @@ function decodeState(t) {
     var okIdx = function (a) { return Array.isArray(a) && a.every(function (i) { return Number.isInteger(i) && i >= 0 && i < N; }); };
     if (!okIdx(o.o) || !okIdx(o.w) || !Array.isArray(o.h)) return null;
     if (!Number.isInteger(o.p) || o.p < 0 || o.p > o.o.length || !Number.isInteger(o.r) || o.r < 1) return null;
-    var hist = o.h.map(function (x) { return { i: x[0], c: !!x[1], u: !!x[2], pu: Number.isInteger(x[3]) ? x[3] : 0, pf: [-1, 0, 1].includes(x[4]) ? x[4] : undefined }; });
+    var hist = o.h.map(function (x) { return { i: x[0], c: !!x[1] && !x[2], pf: [-1, 0, 1].includes(x[4]) ? x[4] : undefined }; });
+    o.w.forEach(function(i,idx){}); hist.forEach(function(h){ if(!h.c && o.h.some(function(x){return x[0]===h.i && x[2];}) && o.w.indexOf(h.i)<0)o.w.push(h.i); });
     if (!hist.every(function (x) { return Number.isInteger(x.i) && x.i >= 0 && x.i < N; })) return null;
     var why = {};
     Object.keys(o.y || {}).forEach(function (k) { var c = normCause(o.y[k]); if (CAUSE[c] && Number.isInteger(+k)) why[k] = c; });
