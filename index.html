@@ -270,17 +270,19 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
       <button class="link" id="ink-clear" type="button">書きなおす</button>
     </div>
     <div id="model-answer" class="stack" hidden>
-      <p class="answer-note">書き順</p>
+      <p class="answer-note">お手本・書き順</p>
       <div class="squares" id="model-squares" aria-hidden="true"></div>
       <button class="btn ghost" id="b-strokes" type="button">全部の書き順をもう一度見る</button>
       <p class="answer-note" id="stroke-status" aria-live="polite"></p>
     </div>
     <button class="btn ghost" id="b-hint" type="button">ヒント（ことばの意味）</button>
-    <button class="btn" id="b-auto" type="button">書いた字を判定する</button>
+    <button class="btn" id="b-auto" type="button">書いた字を自動判定する</button>
+    <button class="btn ghost" id="b-manual" type="button">答えを見る（手動で丸つけ）</button>
     <p id="auto-feedback" role="status" class="answer-note"></p>
     <div id="q-ans" hidden class="stack">
       <div class="warn" id="q-warn" hidden></div>
-      <button class="btn" id="b-auto-next" type="button" hidden>つぎへ</button>
+      <div id="manual-judge" hidden><p class="answer-note">紙に書いた字もOK。お手本と見くらべて、全部あっていたら○、まちがいがあれば×をえらぼう。</p><div class="judge"><button class="btn ok" id="manual-ok" type="button">○ あっていた</button><button class="btn ng" id="manual-ng" type="button">× まちがえた</button></div></div>
+      <button class="btn" id="b-auto-next" type="button" hidden>判定結果でつぎへ</button>
     </div>
     </div>
     <div id="read-controls" class="stack" hidden>
@@ -6191,7 +6193,7 @@ function showStrokeOrder(chars, word, onlyIndex) {
         p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
         p.style.visibility = "hidden"; svg.appendChild(p); return p;
       });
-      squares[n].replaceWith(svg);
+      squares[n].replaceChildren(svg);
       lines.forEach(function (p, j) {
         var len = p.getTotalLength(), startAt = delay, duration = 350;
         p.style.strokeDasharray = String(len);
@@ -6255,6 +6257,8 @@ function render() {
   setupInk(q.a.length);
   $("ink-tools").hidden = !!S.revealed;
   $("b-auto").hidden = !!S.revealed;
+  $("b-manual").hidden = !!S.revealed;
+  $("manual-judge").hidden = !S.revealed || typeof S.autoCorrect === "boolean";
   $("auto-feedback").textContent = "";
   if (!S.revealed) delete S.autoResult;
   $("model-answer").hidden = !S.revealed;
@@ -6752,6 +6756,9 @@ function compareInk(ink, paths) {
   }
   return {ok:sum/paths.length<0.23 && worst<0.38,message:"字の形や位置をお手本に近づけてみよう。"};
 }
+$("b-manual").onclick=function(){ if(!S || S.revealed)return; delete S.autoCorrect; delete S.autoResult; delete S.autoResults; delete S.autoMessages; S.revealed=true; save(); render(); $("q-ans").scrollIntoView({block:"nearest",behavior:"smooth"}); };
+$("manual-ok").onclick=function(){ if(S && S.revealed && typeof S.autoCorrect!=="boolean")answer(true); };
+$("manual-ng").onclick=function(){ if(S && S.revealed && typeof S.autoCorrect!=="boolean")answer(false,"miss"); };
 $("b-auto").onclick=async function(){
   if(!S || S.revealed) return;
   var game=S, pos=S.pos, q=qv(S.order[pos]), chars=Array.from(q.a);
@@ -6760,6 +6767,7 @@ $("b-auto").onclick=async function(){
   btn.disabled=true;fb.textContent="判定中…";
   try{
     /* 書いていないマスも不正解として扱い、1文字だけ・未記入でも判定を完了する。 */
+    if(!ink.some(function(a){return a && a.length;})){ fb.textContent="紙に書いた字を手動で丸つけできます。"; $("b-manual").click(); return; }
     var all=await Promise.all(chars.map(function(c,i){
       return ink[i] && ink[i].length ? strokeSamples(c) : Promise.resolve(null);
     }));
