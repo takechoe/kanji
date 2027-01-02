@@ -283,7 +283,10 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
         <button class="btn" id="read-check" type="submit">答え合わせ</button>
         <button class="link" id="read-unknown" type="button">わからない</button>
       </form>
-      <p id="read-feedback" role="status"></p>
+      <div id="read-result" class="stack" hidden>
+        <div id="read-mark" class="auto-mark" aria-live="assertive"></div>
+        <p id="read-feedback" class="answer-note" role="status"></p>
+      </div>
       <button class="btn" id="read-next" type="button" hidden>つぎへ</button>
     </div>
     <div class="row"><button class="link" id="b-undo" type="button">ひとつ前にもどる</button></div>
@@ -6355,8 +6358,12 @@ function renderReading() {
   $("q-bar-wrap").setAttribute("aria-valuenow", S.pos);
   $("read-form").hidden = !!S.revealed;
   $("read-input").value = S.revealed ? (S.selected || "") : (S.draft || "");
+  var readingOk = S.revealed && normalizeReading(S.selected) === normalizeReading(q.rd);
+  $("read-result").hidden = !S.revealed;
+  $("read-mark").textContent = readingOk ? "○" : "×";
+  $("read-mark").className = "auto-mark" + (S.revealed ? (readingOk ? " ok" : " ng") : "");
   $("read-feedback").textContent = S.revealed
-    ? (normalizeReading(S.selected) === normalizeReading(q.rd) ? "正解！ 読みは「" + q.rd + "」です。" : "ざんねん。正しい読みは「" + q.rd + "」です。")
+    ? (readingOk ? "正解！「" + q.rd + "」と読めています。" : (S.selected ? "あなたの答え：「" + S.selected + "」\n" : "答えを入力しませんでした。\n") + "正しい読みは「" + q.rd + "」です。")
     : "";
   $("read-next").hidden = !S.revealed;
   $("b-undo").disabled = S.hist.length === 0;
