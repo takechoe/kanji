@@ -6681,7 +6681,7 @@ $("b-auto").onclick=async function(){
     S.autoCorrect=ok;
     S.autoResult=ok ? "○ 正解！ よく書けました。" : "× もう少し！ "+results.map(function(x,i){return x.ok?"":(i+1)+"字目："+x.message;}).filter(Boolean).join(" ");
     S.revealed=true;save();render();$("q-ans").scrollIntoView({block:"nearest",behavior:"smooth"});
-  }catch(e){if(S===game && S.pos===pos){var detail=e&&e.message?String(e.message):String(e||"原因不明");fb.textContent="自動判定に失敗しました（"+detail+"）。";}}
+  }catch(e){if(S===game && S.pos===pos){var detail=e&&e.message?String(e.message):String(e||"原因不明");var trace=e&&e.stack?String(e.stack).split("\n").slice(0,4).join(" / "):"";fb.textContent="自動判定に失敗しました（"+detail+"）"+(trace?" ["+trace+"]":"");}}
   finally{btn.disabled=false;}
 };
 
