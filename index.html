@@ -90,6 +90,8 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
 .ink-judge.ok { color: var(--ok); }
 .ink-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .ink-redo { min-height: 32px; padding: 4px 7px; font-size: .78rem; line-height: 1.2; }
+.model-cell .sq { flex: none; }
+.model-cell .ink-redo { white-space: nowrap; }
 .ink-reason { margin: 0; min-height: 1.4em; max-width: min(9rem, 38vw); text-align: center; font-size: .82rem; line-height: 1.3; }
 .ink-reason.ok { color: var(--ok); }
 .ink-reason.ng { color: var(--ng); }
@@ -270,7 +272,7 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
     <div id="model-answer" class="stack" hidden>
       <p class="answer-note">書き順</p>
       <div class="squares" id="model-squares" aria-hidden="true"></div>
-      <button class="btn ghost" id="b-strokes" type="button">書き順をもう一度見る</button>
+      <button class="btn ghost" id="b-strokes" type="button">全部の書き順をもう一度見る</button>
       <p class="answer-note" id="stroke-status" aria-live="polite"></p>
     </div>
     <button class="btn ghost" id="b-hint" type="button">ヒント（ことばの意味）</button>
@@ -6165,15 +6167,19 @@ function strokePaths(c) {
   strokeCache.set(c, promise);
   return promise;
 }
-function showStrokeOrder(chars, word) {
+function showStrokeOrder(chars, word, onlyIndex) {
   var run = ++strokeRun, box = $("model-squares"), status = $("stroke-status");
-  var squares = Array.from(box.children);
-  status.textContent = "書き順を読み込み中…";
-  Promise.all(chars.map(strokePaths)).then(function (all) {
-    if (run !== strokeRun || !box.isConnected || !squares.every(function (el) { return el.parentNode === box; })) return;
-    var ns = "http://www.w3.org/2000/svg";
-    var drawings = all.map(function (paths, i) {
-      var svg = document.createElementNS(ns, "svg");
+  var indices = Number.isInteger(onlyIndex) ? [onlyIndex] : chars.map(function (_, i) { return i; });
+  var squares = indices.map(function (i) { return box.children[i] && box.children[i].querySelector(".sq"); });
+  if (squares.some(function (el) { return !el; })) return;
+  status.textContent = Number.isInteger(onlyIndex)
+    ? (onlyIndex + 1) + "字目の書き順を読み込み中…"
+    : "書き順を読み込み中…";
+  Promise.all(indices.map(function (i) { return strokePaths(chars[i]); })).then(function (sets) {
+    if (run !== strokeRun || !box.isConnected || !squares.every(function (el) { return el && el.parentNode; })) return;
+    var ns = "http://www.w3.org/2000/svg", delay = 0;
+    sets.forEach(function (paths, n) {
+      var i = indices[n], svg = document.createElementNS(ns, "svg");
       svg.setAttribute("viewBox", "0 0 109 109");
       svg.setAttribute("width", "100%"); svg.setAttribute("height", "100%");
       svg.setAttribute("aria-label", chars[i] + "の書き順");
@@ -6185,28 +6191,29 @@ function showStrokeOrder(chars, word) {
         p.setAttribute("stroke-linecap", "round"); p.setAttribute("stroke-linejoin", "round");
         p.style.visibility = "hidden"; svg.appendChild(p); return p;
       });
-      squares[i].replaceChildren(svg); return lines;
-    });
-    var delay = 0;
-    drawings.forEach(function (lines, i) {
+      squares[n].replaceWith(svg);
       lines.forEach(function (p, j) {
-        var len = p.getTotalLength();
+        var len = p.getTotalLength(), startAt = delay, duration = 350;
         p.style.strokeDasharray = String(len);
         p.style.strokeDashoffset = String(len);
-        var start = delay, duration = 350;
         delay += duration + 100;
         setTimeout(function () {
           if (run !== strokeRun || !p.isConnected) return;
           p.style.visibility = "visible";
           status.textContent = (i + 1) + "字目：" + (j + 1) + " / " + lines.length + "画";
-          if (p.animate) {
-            p.animate([{strokeDashoffset: String(len)}, {strokeDashoffset: "0"}], {duration: duration, fill: "forwards"});
-          }
+          if (p.animate) p.animate(
+            [{strokeDashoffset: String(len)}, {strokeDashoffset: "0"}],
+            {duration: duration, fill: "forwards"}
+          );
           p.style.strokeDashoffset = "0";
-        }, start);
+        }, startAt);
       });
     });
-    setTimeout(function () { if (run === strokeRun) status.textContent = "書き順のお手本（全" + all.reduce(function (n, a) { return n + a.length; }, 0) + "画）"; }, delay);
+    setTimeout(function () {
+      if (run === strokeRun) status.textContent = Number.isInteger(onlyIndex)
+        ? (onlyIndex + 1) + "字目の書き順（全" + sets[0].length + "画）"
+        : "書き順のお手本（全" + sets.reduce(function (n, a) { return n + a.length; }, 0) + "画）";
+    }, delay);
   }).catch(function () {
     if (run === strokeRun) status.textContent = "書き順を取得できませんでした。通信環境を確認してください。";
   });
@@ -6214,9 +6221,6 @@ function showStrokeOrder(chars, word) {
 $("b-strokes").onclick = function () {
   if (S && S.revealed && S.pos < S.order.length && testKind !== "read") {
     var q = qv(S.order[S.pos]);
-    $("model-squares").innerHTML = Array.from(q.a).map(function (c) {
-      return '<div class="sq">' + mark(c, q.t) + '</div>';
-    }).join("");
     showStrokeOrder(Array.from(q.a), q.t);
   }
 };
@@ -6254,9 +6258,28 @@ function render() {
   $("auto-feedback").textContent = "";
   if (!S.revealed) delete S.autoResult;
   $("model-answer").hidden = !S.revealed;
-  $("model-squares").innerHTML = S.revealed ? Array.from(q.a).map(function (c) {
-    return '<div class="sq">' + mark(c, q.t) + '</div>';
-  }).join("") : "";
+  var modelBox = $("model-squares");
+  modelBox.innerHTML = "";
+  if (S.revealed) {
+    var modelChars = Array.from(q.a);
+    modelBox.dataset.count = String(modelChars.length);
+    modelChars.forEach(function (c, index) {
+      var cell = document.createElement("div");
+      cell.className = "ink-cell model-cell";
+      var square = document.createElement("div");
+      square.className = "sq";
+      square.textContent = c;
+      cell.appendChild(square);
+      var replay = document.createElement("button");
+      replay.type = "button";
+      replay.className = "link ink-redo";
+      replay.textContent = "この字の書き順";
+      replay.setAttribute("aria-label", (index + 1) + "字目「" + c + "」の書き順をもう一度見る");
+      replay.onclick = function () { showStrokeOrder(modelChars, q.t, index); };
+      cell.appendChild(replay);
+      modelBox.appendChild(cell);
+    });
+  }
   if (S.revealed) showStrokeOrder(Array.from(q.a), q.t);
   $("q-pos").textContent = (S.pos + 1) + " / " + S.order.length;
   $("q-round").textContent = gradeName(q.g) + (q.set ? " 第" + q.set + "回・第" + q.no + "問" : "") + (S.round > 1 ? "・やり直し " + (S.round - 1) + "回目" : "");
