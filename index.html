@@ -267,6 +267,7 @@ button:focus-visible, input:focus-visible + label { outline: 3px solid var(--acc
     </div>
     <button class="btn ghost" id="b-hint" type="button">ヒント（ことばの意味）</button>
     <button class="btn" id="b-auto" type="button">書いた字を判定する</button>
+    <button class="btn ghost" id="b-write-unknown" type="button">わからない・答えを見る</button>
     <p id="auto-feedback" role="status" class="answer-note"></p>
     <div id="q-ans" hidden class="stack">
       <div id="auto-mark" class="auto-mark" aria-live="assertive"></div>
@@ -6242,6 +6243,7 @@ function render() {
   setupInk(q.a.length);
   $("ink-tools").hidden = !!S.revealed;
   $("b-auto").hidden = !!S.revealed;
+  $("b-write-unknown").hidden = !!S.revealed;
   $("auto-feedback").textContent = S.revealed ? (S.autoResult || "") : "";
   $("auto-mark").textContent = S.revealed ? (S.autoCorrect ? "○" : "×") : "";
   $("auto-mark").className = "auto-mark" + (S.revealed ? (S.autoCorrect ? " ok" : " ng") : "");
@@ -6679,6 +6681,13 @@ $("b-auto").onclick=async function(){
   finally{btn.disabled=false;}
 };
 
+$("b-write-unknown").onclick=function(){
+  if(!S || S.revealed || testKind==="read") return;
+  S.autoCorrect=false;
+  S.autoResult="今回はパス。書き順を見て、次の問題へ進もう。";
+  S.revealed=true; save(); render();
+  $("q-ans").scrollIntoView({block:"nearest",behavior:"smooth"});
+};
 $("b-auto-next").onclick=function(){ if(S && S.revealed && S.autoResult) answer(!!S.autoCorrect,S.autoCorrect?undefined:"miss"); };
 home();
 </script>
